@@ -10,7 +10,8 @@
 (use-package emacs
   :custom
   ;; Hide commands in M-x which do not work in the current mode
-  (read-extended-command-predicate #'command-completion-default-include-p)
+  (read-extended-command-predicate
+   #'command-completion-default-include-p)
   ;; list of directories or files which we trust the contents for execution
   (trusted-content nil)
   ;; make buffers holding files of the same name unique by preprending directory
@@ -21,53 +22,54 @@
   :config
   ;; set variable defaults
   (setq-default
-   cursor-in-non-selected-windows t  ; Don't hide the cursor in inactive windows
-   help-window-select t              ; Focus new help windows when opened
-   indent-tabs-mode nil              ; Use spaces by default instead of tabs
-   tab-width 4                       ; Set width for tabs
-   indicate-empty-lines t            ; Display bitmap in left fringe on empty lines
-   indicate-buffer-boundaries 'left  ; Indicate last newline in buffer
-   require-final-newline t           ; Always insert final newline on save
-   show-trailing-whitespace t        ; Highlight trailing whitespace at end of line
-   inhibit-startup-screen t          ; Remove default start screen
-   select-enable-clipboard t         ; Merge Emacs and system clipboard
-   view-read-only t                  ; Always open read-only buffers in view-mode
-   visible-bell nil                  ; Don't use a visual bell
-   vc-follow-symlinks t              ; Don't ask for confirmation following symlinked files
-   sentence-end-double-space nil     ; Sentences end with punctuation and a single space
-   show-paren-delay 0                ; No delay on highlighting matching paren
-   backup-by-copying t               ; Do not move current file while creating backup
-   create-lockfiles nil              ; Disable lockfiles
+   cursor-in-non-selected-windows t ; Don't hide the cursor in inactive windows
+   help-window-select t ; Focus new help windows when opened
+   indent-tabs-mode nil ; Use spaces by default instead of tabs
+   tab-width 4 ; Set width for tabs
+   indicate-empty-lines t ; Display bitmap in left fringe on empty lines
+   indicate-buffer-boundaries 'left ; Indicate last newline in buffer
+   require-final-newline t ; Always insert final newline on save
+   show-trailing-whitespace t ; Highlight trailing whitespace at end of line
+   inhibit-startup-screen t ; Remove default start screen
+   select-enable-clipboard t ; Merge Emacs and system clipboard
+   view-read-only t ; Always open read-only buffers in view-mode
+   visible-bell nil ; Don't use a visual bell
+   vc-follow-symlinks t ; Don't ask for confirmation following symlinked files
+   sentence-end-double-space nil ; Sentences end with punctuation and a single space
+   show-paren-delay 0 ; No delay on highlighting matching paren
+   backup-by-copying t ; Do not move current file while creating backup
+   create-lockfiles nil ; Disable lockfiles
    enable-recursive-minibuffers nil) ; Don't allow recursive minibuffers
 
   ;; enable/disable modes
-  (column-number-mode 1)                   ; Show the column number in modeline
-  (context-menu-mode 1)                    ; Replace standard mouse-3 actions with context menu
-  (global-auto-revert-mode 1)              ; If file changes on disk, update the buffer automatically
-  (pixel-scroll-precision-mode 1)          ; Smooth scrolling
-  (display-fill-column-indicator-mode -1)  ; Don't display indicator for the fill line
-  (global-hl-line-mode -1)                 ; Don't highlight current line globally
-  (show-paren-mode 1)                      ; Show matching parens
-  (blink-cursor-mode 1)                    ; Blink the cursor
-  (tooltip-mode -1)                        ; Hide mouse hover tooltips
-  (global-visual-line-mode -1)             ; Wrap lines instead of extending past view
-  (auto-fill-mode -1)                      ; Don't auto-wrap lines
-  (minibuffer-depth-indicate-mode 1)       ; Indicate minibuffer recursive depth when recursion enabled
-  (repeat-mode 1)                          ; Quickly repeat certain commands by pressing the last key
-  (which-function-mode 1)                  ; Display the
+  (column-number-mode 1) ; Show the column number in modeline
+  (context-menu-mode 1) ; Replace standard mouse-3 actions with context menu
+  (global-auto-revert-mode 1) ; If file changes on disk, update the buffer automatically
+  (pixel-scroll-precision-mode 1) ; Smooth scrolling
+  (display-fill-column-indicator-mode -1) ; Don't display indicator for the fill line
+  (global-hl-line-mode -1) ; Don't highlight current line globally
+  (show-paren-mode 1) ; Show matching parens
+  (blink-cursor-mode 1) ; Blink the cursor
+  (tooltip-mode -1) ; Hide mouse hover tooltips
+  (global-visual-line-mode -1) ; Wrap lines instead of extending past view
+  (auto-fill-mode -1) ; Don't auto-wrap lines
+  (minibuffer-depth-indicate-mode 1) ; Indicate minibuffer recursive depth when recursion enabled
+  (repeat-mode 1) ; Quickly repeat certain commands by pressing the last key
+  (which-function-mode 1) ; Display the
   ;; Pin the server socket to a TMPDIR-independent path so emacsclient run
   ;; from sandboxed shells (e.g. Claude Code) finds the same socket as the GUI.
   ;; server-start refuses dirs with group/other access, so enforce 0700.
   (let ((dir (expand-file-name "~/.cache/emacs")))
-    (unless (file-directory-p dir) (make-directory dir t))
+    (unless (file-directory-p dir)
+      (make-directory dir t))
     (set-file-modes dir #o700)
     (setq server-socket-dir dir))
-  (server-start)                           ; Start Emacs server so emacsclient can attach
+  (server-start) ; Start Emacs server so emacsclient can attach
 
   ;; other settings
   (set-default-coding-systems 'utf-8) ; UTF8 by default
-  (fset 'yes-or-no-p 'y-or-n-p)       ; Replace yes/no prompts with y/n
-  (load-theme 'modus-operandi t)      ; Use prot's modus themes
+  (fset 'yes-or-no-p 'y-or-n-p) ; Replace yes/no prompts with y/n
+  (load-theme 'modus-operandi t) ; Use prot's modus themes
 
   ;; open fullscreen by default
   ;; only relevant when using emacs as the window manager
@@ -75,14 +77,24 @@
 
   ;; only enable font if available on system
   (when (member "Comic Code" (font-family-list))
-    (progn (set-frame-font "Comic Code-13:regular" nil t)
-           (add-to-list 'initial-frame-alist '(font . "Comic Code-13:regular"))
-           (add-to-list 'default-frame-alist '(font . "Comic Code-13:regular"))))
+    (progn
+      (set-frame-font "Comic Code-13:regular" nil t)
+      (add-to-list
+       'initial-frame-alist '(font . "Comic Code-13:regular"))
+      (add-to-list
+       'default-frame-alist '(font . "Comic Code-13:regular"))))
   ;; set fallback fonts for symbols and emoji
-  (set-fontset-font t 'symbol (font-spec :family "Noto Emoji") nil 'prepend)
+  (set-fontset-font t 'symbol (font-spec :family "Noto Emoji")
+                    nil
+                    'prepend)
   (if (equal system-type 'darwin)
-      (progn (set-fontset-font t 'symbol (font-spec :family "Apple Symbols") nil 'prepend)
-             (set-fontset-font t 'symbol (font-spec :family "Apple Color Emoji") nil 'prepend)))
+      (progn
+        (set-fontset-font
+         t 'symbol (font-spec :family "Apple Symbols")
+         nil 'prepend)
+        (set-fontset-font
+         t 'symbol (font-spec :family "Apple Color Emoji")
+         nil 'prepend)))
   ;; set line spacing (0.1 == 1x)
   (setq-default line-spacing 0.0)
   (when (equal system-type 'darwin)
@@ -98,8 +110,8 @@
 ;;;; package management and configuration
 (require 'package)
 (setq package-enable-at-startup nil)
-(add-to-list 'package-archives
-             '("melpa" . "https://melpa.org/packages/"))
+(add-to-list
+ 'package-archives '("melpa" . "https://melpa.org/packages/"))
 
 (package-initialize) ;; re-enable package.el (disabled in early-init.el)
 
@@ -111,31 +123,37 @@
 
 (use-package alabaster-theme
   ;; https://github.com/uzhne/alabaster-emacs
-  :vc (modus-themes :url "https://github.com/xcapaldi/alabaster-emacs"
-                    :branch "remove-reference-to-espresso"))
+  :vc
+  (modus-themes
+   :url "https://github.com/xcapaldi/alabaster-emacs"
+   :branch "remove-reference-to-espresso"))
 
 (use-package anzu
   ;; https://github.com/emacsorphanage/anzu
   ;; Improve UX of isearch and query replace (M-%) in isearch.
   :ensure t
-  :bind (([remap isearch-query-replace] . anzu-isearch-query-replace)
-         ([remap isearch-query-replace-regexp] . anzu-isearch-query-replace-regexp))
+  :bind
+  (([remap isearch-query-replace] . anzu-isearch-query-replace)
+   ([remap isearch-query-replace-regexp]
+    .
+    anzu-isearch-query-replace-regexp))
   :init (global-anzu-mode 1)
-  :custom ((anzu-deactivate-region t) ; deactivate region when anzu overlay starts for constrast
-           (anzu-search-threshold 1000)
-           (anzu-replace-threshold 50)
-           (anzu-replace-to-string-separator " => ")))
+  :custom
+  ((anzu-deactivate-region t) ; deactivate region when anzu overlay starts for constrast
+   (anzu-search-threshold 1000)
+   (anzu-replace-threshold 50)
+   (anzu-replace-to-string-separator " => ")))
 
 ;; apheleia
 
 (use-package avy
   ;; https://github.com/abo-abo/avy
   :ensure t
-  :bind (("C-c s" . avy-goto-char-timer)
-         ("C-z" . avy-goto-char-timer) ;; replace suspend frame
-         ([remap goto-line] . avy-goto-line) ;; M-g g or M-g M-g
-         :map isearch-mode-map
-         ("C-c s" . avy-isearch))
+  :bind
+  (("C-c s" . avy-goto-char-timer)
+   ("C-z" . avy-goto-char-timer) ;; replace suspend frame
+   ([remap goto-line] . avy-goto-line) ;; M-g g or M-g M-g
+   :map isearch-mode-map ("C-c s" . avy-isearch))
   :custom
   (avy-style 'at-full)
   (avy-timeout-seconds 0.25)
@@ -148,8 +166,9 @@
   :vc (:url "https://github.com/beancount/beancount-mode.git")
   :if (eq system-type 'gnu/linux)
   :mode ("\\.beancount\\'" . beancount-mode)
-  :hook ((beancount-mode . outline-minor-mode)
-         (beancount-mode . flymake-bean-check-enable)))
+  :hook
+  ((beancount-mode . outline-minor-mode)
+   (beancount-mode . flymake-bean-check-enable)))
 
 (use-package chezmoi
   ;; https://github.com/tuh8888/chezmoi.el
@@ -162,9 +181,10 @@
   :ensure nil
   :init (global-completion-preview-mode)
   :bind
-  (:map completion-preview-active-mode-map
-        ("M-n" . completion-preview-next-candidate)
-        ("M-p" . completion-preview-prev-candidate))
+  (:map
+   completion-preview-active-mode-map
+   ("M-n" . completion-preview-next-candidate)
+   ("M-p" . completion-preview-prev-candidate))
   :custom
   (completion-preview-minimum-symbol-length 2) ; Show the preview already after two symbol characters
   (completion-preview-exact-match-only nil) ; If t, only show suggestion if there is only one candidate
@@ -190,8 +210,7 @@
   (dired-listing-switches "-alh")
   (dired-movement-style 'cycle)
   ;; allow navigating directories in current buffer with 'a'
-  :config
-  (put 'dired-find-alternate-file 'disabled nil))
+  :config (put 'dired-find-alternate-file 'disabled nil))
 
 (use-package display-line-numbers
   ;; Native method of displaying line numbers.
@@ -215,18 +234,22 @@
   ;; Native LSP client
   :ensure nil
   :commands eglot
-  :bind (:map eglot-mode-map
-              :prefix-map my/eglot-prefix-map
-              :prefix "C-c l"
-              ("f" . eglot-format)
-              ("i" . eglot-code-action-organize-imports)
-              ("a" . eglot-code-actions)
-              ("r" . eglot-rename)
-              ("R" . eglot-reconnect)
-              ("S" . eglot-shutdown))
+  :bind
+  (:map
+   eglot-mode-map
+   :prefix-map my/eglot-prefix-map
+   :prefix
+   "C-c l"
+   ("f" . eglot-format)
+   ("i" . eglot-code-action-organize-imports)
+   ("a" . eglot-code-actions)
+   ("r" . eglot-rename)
+   ("R" . eglot-reconnect)
+   ("S" . eglot-shutdown))
   :config
-  (defun my-eglot-organize-imports () (interactive)
-         (eglot-code-actions nil nil "source.organizeImports" t))
+  (defun my-eglot-organize-imports ()
+    (interactive)
+    (eglot-code-actions nil nil "source.organizeImports" t))
   (add-hook 'before-save-hook 'my-eglot-organize-imports nil t)
   (add-hook 'before-save-hook 'eglot-format-buffer))
 
@@ -243,26 +266,35 @@
 
 ;; elfeed
 
+(use-package elisp-autofmt
+  ;; https://codeberg.org/ideasman42/emacs-elisp-autofmt
+  ;; Autoformat elisp. Don't think about formatting.
+  :ensure t
+  :commands (elisp-autofmt-mode elisp-autofmt-buffer)
+  :hook (emacs-lisp-mode . elisp-autofmt-mode))
+
 (use-package embark
   ;; https://github.com/oantolin/embark
   ;; Contextual actions and capture of minibuffer listings.
   :ensure t
   :bind
-  (("<f5>" . embark-act)         ;; pick some comfortable binding
-   ("<f6>" . embark-dwim))       ;; good alternative: M-.
+  (("<f5>" . embark-act) ;; pick some comfortable binding
+   ("<f6>" . embark-dwim)) ;; good alternative: M-.
   :config
   ;; Use embark as keybind completion helper
   (setq prefix-help-command #'embark-prefix-help-command)
   ;; Hide the mode line of the Embark live/completions buffers
-  (add-to-list 'display-buffer-alist
-               '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
-                 nil
-                 (window-parameters (mode-line-format . none))))
+  (add-to-list
+   'display-buffer-alist
+   '("\\`\\*Embark Collect \\(Live\\|Completions\\)\\*"
+     nil
+     (window-parameters (mode-line-format . none))))
   ;; Add target for go tests
   (defun my/embark-go-test ()
     "Target a go test at point of the form func Test___(_ *testing.T) { ___ }."
     (when (and (derived-mode-p 'go-mode)
-               (thing-at-point-looking-at "^func \\(Test[A-Za-z0-9_]+\\)"))
+               (thing-at-point-looking-at
+                "^func \\(Test[A-Za-z0-9_]+\\)"))
       (list 'go-test (match-string 1))))
 
   (defun my/embark-run-go-test (test-name)
@@ -272,10 +304,13 @@
 
   (add-to-list 'embark-target-finders 'my/embark-go-test)
 
-  (add-to-list 'embark-keymap-alist '(go-test . my/embark-go-test-map))
+  (add-to-list
+   'embark-keymap-alist '(go-test . my/embark-go-test-map))
   (defvar-keymap my/embark-go-test-map
-    :doc "Keymap for go test actions."
-    "t" #'my/embark-run-go-test))
+    :doc
+    "Keymap for go test actions."
+    "t"
+    #'my/embark-run-go-test))
 
 (use-package eshell
   :ensure nil
@@ -285,7 +320,24 @@
       (add-to-list 'eshell-modules-list 'eshell-smart))
   :custom
   ;; commands which should run in a dedicated terminal
-  (eshell-visual-commands '("claude" "vi" "vim" "screen" "tmux" "top" "htop" "less" "more" "lynx" "links" "ncftp" "mutt" "pine" "tin" "trn" "elm"))
+  (eshell-visual-commands
+   '("claude"
+     "vi"
+     "vim"
+     "screen"
+     "tmux"
+     "top"
+     "htop"
+     "less"
+     "more"
+     "lynx"
+     "links"
+     "ncftp"
+     "mutt"
+     "pine"
+     "tin"
+     "trn"
+     "elm"))
   ;; command options which need to run in a dedicated terminal
   (eshell-visual-options '(("git" "--help" "--paginate")))
   ;; subcommands which need to run in a dedicated terminal
@@ -319,9 +371,10 @@
   ;; Native mode for on-the-fly syntax checking.
   :ensure nil
   :bind
-  (:map flymake-mode-map
-        ("M-n" . flymake-goto-next-error)
-        ("M-p" . flymake-goto-prev-error))
+  (:map
+   flymake-mode-map
+   ("M-n" . flymake-goto-next-error)
+   ("M-p" . flymake-goto-prev-error))
   ;;("C-c f b" . flymake-show-buffer-diagnostics)
   ;;("C-c f r" . flymake-show-project-diagnostics))
   :custom
@@ -346,8 +399,7 @@
   ;; Standard Go language support with integrations to tools like gofmt and Go
   ;; Playground.
   :ensure t
-  :mode (("\\.go\\'" . go-mode)
-         ("\\.mod\\'" . go-dot-mod-mode)))
+  :mode (("\\.go\\'" . go-mode) ("\\.mod\\'" . go-dot-mod-mode)))
 
 (use-package grep
   ;; Native grep interface
@@ -358,7 +410,9 @@
   (if (executable-find "rg")
       (grep-apply-setting
        'grep-find-command
-       '("rg -n -H --no-heading -e '' $(git rev-parse --show-toplevel || pwd)" . 27))))
+       '("rg -n -H --no-heading -e '' $(git rev-parse --show-toplevel || pwd)"
+         .
+         27))))
 
 ;; helpful
 
@@ -370,17 +424,20 @@
   ;; https://github.com/kaorahi/howm
   ;; Opinionated note-taking and planning tool implemented in Emacs.
   :ensure t
-  :init
-  (require 'howm-markdown)
+  :init (require 'howm-markdown)
   ;; Use Windows host filesystem on WSL
   (if (equal system-name "capaldi-phampc")
       (setq my/howm-directory "/mnt/c/Users/xavie/notes")
-    (setq my/howm-directory "/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes"))
+    (setq
+     my/howm-directory
+     "/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes"))
   :custom
   (howm-directory my/howm-directory)
   (howm-follow-theme t)
-  (howm-keyword-file (expand-file-name ".howm-keys" my/howm-directory))
-  (howm-history-file (expand-file-name ".howm-history" my/howm-directory))
+  (howm-keyword-file
+   (expand-file-name ".howm-keys" my/howm-directory))
+  (howm-history-file
+   (expand-file-name ".howm-history" my/howm-directory))
   ;; Keep one window after "1" key in the summary buffer.
   (howm-view-keep-one-window t)
   ;; Use ripgrep as grep
@@ -393,7 +450,7 @@
   (howm-view-grep-file-stdin-option nil)
   ;; Search optimisations
   (howm menu-refresh-after-save nil)
-  (howm-menu-expiry-hours 2)  ;; cache menu N hours
+  (howm-menu-expiry-hours 2) ;; cache menu N hours
   ;; (howm-file-name-format "%Y%m%dT%H%M%S.md") ;; might need thisto be in init
   ;;(howm-menu-file (expand-file-name "00000000T000000.md" my/howm-directory))
   :config
@@ -406,10 +463,12 @@
   (defun my/howm-ensure-menu-file (&rest _)
     "Generate the howm menu skeleton at `howm-menu-file' if it is missing."
     (when (and howm-menu-file (not (file-exists-p howm-menu-file)))
-      (let ((menu-sym (howm-get-symbol nil "howm-menu-" howm-menu-lang)))
+      (let ((menu-sym
+             (howm-get-symbol nil "howm-menu-" howm-menu-lang)))
         (require menu-sym)
         (howm-menu-copy-skel (symbol-value menu-sym))
-        (ignore-errors (howm-view-kill-buffer)))))
+        (ignore-errors
+          (howm-view-kill-buffer)))))
   (advice-add 'howm-menu :before #'my/howm-ensure-menu-file))
 
 (use-package ibuffer
@@ -420,10 +479,12 @@
 (use-package icomplete
   ;; Native completion interface
   :ensure nil
-  :bind (:map icomplete-minibuffer-map
-              ("C-n" . icomplete-forward-completions)
-              ("C-p" . icomplete-backward-completions)
-              ("RET" . icomplete-force-complete-and-exit))
+  :bind
+  (:map
+   icomplete-minibuffer-map
+   ("C-n" . icomplete-forward-completions)
+   ("C-p" . icomplete-backward-completions)
+   ("RET" . icomplete-force-complete-and-exit))
   ;;(setq icomplete-delay-completions-threshold 0)
   ;;(setq icomplete-compute-delay 0)
   ;;(setq icomplete-show-matches-on-no-input t)
@@ -554,16 +615,16 @@
   ;; Org-babel supported languages
   (org-babel-do-load-languages
    'org-babel-load-languages
-   '((shell . t)
-     (python . t)
-     (sql . t)
-     (d2 . t)
-     (go . t)))
+   '((shell . t) (python . t) (sql . t) (d2 . t) (go . t)))
   (add-to-list 'org-modules 'org-habit)
   ;; Use Windows host filesystem on WSL
   (if (equal system-name "capaldi-phampc")
-      (setq org-agenda-files (quote ("/mnt/c/Users/xavie/org/obtf.org")))
-    (setq org-agenda-files (quote ("/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes/"))))
+      (setq org-agenda-files
+            (quote ("/mnt/c/Users/xavie/org/obtf.org")))
+    (setq
+     org-agenda-files
+     (quote
+      ("/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes/"))))
   :custom
   (org-adapt-indentation nil)
   (org-edit-src-content-indentation 0)
@@ -575,8 +636,7 @@
   ;;    ("j" "Journal" entry (file+olp+datetree "~/org/journal.org")
   ;;        "* %?\nEntered on %U\n  %i\n  %a")))
   ;; Task management
-  (org-todo-keywords
-   '((sequence "TODO(t)" "PROG(p)" "DONE(d)")))
+  (org-todo-keywords '((sequence "TODO(t)" "PROG(p)" "DONE(d)")))
   ;; Agenda configuration
   (org-agenda-span 'week)
   ;; Hide tasks that are scheduled in the future.
@@ -607,15 +667,18 @@
   ;; Highlight by depth. Very helpful for data modes or those those lacking
   ;; their own highlighting.
   :ensure t
-  :mode (("\\.proto\\'" . prism-mode)
-         ("\\Tiltfile\\'" . prism-whitespace-mode)))
+  :mode
+  (("\\.proto\\'" . prism-mode)
+   ("\\Tiltfile\\'" . prism-whitespace-mode)))
 
 (use-package project
   ;; Native project management
   :ensure nil
-  :bind (:map project-prefix-map
-              ("b" . my/browse-at-remote)
-              ("h" . ghostel-project))
+  :bind
+  (:map
+   project-prefix-map
+   ("b" . my/browse-at-remote)
+   ("h" . ghostel-project))
   ;; display the current project in the mode line
   :custom (project-mode-line t)
   :config
@@ -623,27 +686,45 @@
   (defun my/browse-at-remote ()
     (interactive)
     (shell-command
-     (concat "gh browse "
-             (file-name-nondirectory (buffer-file-name))
-             ":"
-             (number-to-string (line-number-at-pos)))))
-  (which-key-add-keymap-based-replacements project-prefix-map
-    "C-b" "list buffers"
-    "!" "shell command"
-    "&" "async shell command"
-    "D" "dired"
-    "c" "compile"
-    "d" "find-dir"
-    "e" "eshell"
-    "f" "find-file"
-    "g" "find-regexp"
-    "k" "kill-buffers"
-    "p" "switch-project"
-    "r" "query-replace-regexp"
-    "s" "shell"
-    "v" "vc-dir"
-    "h" "ghostel"
-    "b" "browse at remote"))
+     (concat
+      "gh browse "
+      (file-name-nondirectory (buffer-file-name))
+      ":"
+      (number-to-string (line-number-at-pos)))))
+  (which-key-add-keymap-based-replacements
+   project-prefix-map
+   "C-b"
+   "list buffers"
+   "!"
+   "shell command"
+   "&"
+   "async shell command"
+   "D"
+   "dired"
+   "c"
+   "compile"
+   "d"
+   "find-dir"
+   "e"
+   "eshell"
+   "f"
+   "find-file"
+   "g"
+   "find-regexp"
+   "k"
+   "kill-buffers"
+   "p"
+   "switch-project"
+   "r"
+   "query-replace-regexp"
+   "s"
+   "shell"
+   "v"
+   "vc-dir"
+   "h"
+   "ghostel"
+   "b"
+   "browse at remote"))
 
 (use-package protobuf-mode
   ;; https://github.com/protocolbuffers/protobuf/blob/main/editors/protobuf-mode.el
@@ -753,7 +834,8 @@
   :ensure nil
   ;; :init (global-whitespace-mode 1)
   :custom
-  (whitespace-style (quote (face trailing missing-newline-at-eof empty tab-mark)))
+  (whitespace-style
+   (quote (face trailing missing-newline-at-eof empty tab-mark)))
   (whitespace-display-mappings
    '(
      ;;(space-mark 32 [183] [46]) ; SPACE 32 「 」, 183 MIDDLE DOT 「·」, 46 FULL STOP 「.」
@@ -793,3 +875,7 @@
 (load custom-file)
 
 ;;; init.el ends here
+
+;; Local variables:
+;; elisp-autofmt-load-packages-local: ("use-package" "use-package-core")
+;; end:
