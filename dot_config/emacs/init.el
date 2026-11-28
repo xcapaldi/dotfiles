@@ -113,7 +113,7 @@
   ;; https://github.com/uzhne/alabaster-emacs
   :vc (modus-themes :url "https://github.com/xcapaldi/alabaster-emacs"
                     :branch "remove-reference-to-espresso"))
-  
+
 (use-package anzu
   ;; https://github.com/emacsorphanage/anzu
   ;; Improve UX of isearch and query replace (M-%) in isearch.
@@ -196,7 +196,7 @@
 (use-package display-line-numbers
   ;; Native method of displaying line numbers.
   :ensure nil)
-  ;;:hook (prog-mode . display-line-numbers-mode))
+;;:hook (prog-mode . display-line-numbers-mode))
 
 (use-package dumb-jump
   ;; https://github.com/jacktasia/dumb-jump
@@ -322,8 +322,8 @@
   (:map flymake-mode-map
         ("M-n" . flymake-goto-next-error)
         ("M-p" . flymake-goto-prev-error))
-        ;;("C-c f b" . flymake-show-buffer-diagnostics)
-        ;;("C-c f r" . flymake-show-project-diagnostics))
+  ;;("C-c f b" . flymake-show-buffer-diagnostics)
+  ;;("C-c f r" . flymake-show-project-diagnostics))
   :custom
   ;; can also be set to short which only shows the most severe diagnostics
   ;; or fancy for detailed info below
@@ -374,8 +374,8 @@
   (require 'howm-markdown)
   ;; Use Windows host filesystem on WSL
   (if (equal system-name "capaldi-phampc")
-    (setq my/howm-directory "/mnt/c/Users/xavie/notes")
-  (setq my/howm-directory "/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes"))
+      (setq my/howm-directory "/mnt/c/Users/xavie/notes")
+    (setq my/howm-directory "/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes"))
   :custom
   (howm-directory my/howm-directory)
   (howm-follow-theme t)
@@ -479,8 +479,8 @@
   :after magit)
 
 ;;(use-package magit-todos
-  ;; https://github.com/alphapapa/magit-todos
-  ;; Highlight TODOs in magit interface.
+;; https://github.com/alphapapa/magit-todos
+;; Highlight TODOs in magit interface.
 ;;  :ensure t
 ;;  :hook magit-mode)
 
@@ -764,11 +764,11 @@
      )))
 
 (use-package window
-   ;; Native window management
-   :ensure nil
-   :config
-   (define-advice other-window (:after (&rest _))
-     (pulse-momentary-highlight-one-line (point))))
+  ;; Native window management
+  :ensure nil
+  :config
+  (define-advice other-window (:after (&rest _))
+    (pulse-momentary-highlight-one-line (point))))
 
 (use-package wgrep
   ;; https://github.com/mhayashi1120/Emacs-wgrep
