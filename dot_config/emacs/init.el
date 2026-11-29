@@ -636,16 +636,58 @@
   ;;    ("j" "Journal" entry (file+olp+datetree "~/org/journal.org")
   ;;        "* %?\nEntered on %U\n  %i\n  %a")))
   ;; Task management
-  (org-todo-keywords '((sequence "TODO(t)" "PROG(p)" "DONE(d)")))
+  ;; Based on howm (https://kaorahi.github.io/howm/) and a bit on https://whhone.com/posts/org-mode-task-management/.
+  ;;
+  ;; States:
+  ;;   TODO  Open task.
+  ;;   PROG  Open loop/in-progress -- limit the number of these.
+  ;;   WAIT  I cannot act until someone else acts. Org asks for a note:
+  ;;         write who and what. Schedule a follow-up date.
+  ;;   DONE  Finished.
+  ;;   DROP  I decided not to do it. Org asks for a note: write why.
+  ;;         Use DROP, not delete, to keep a record of the decision.
+  ;;
+  ;; Use:
+  ;;   - Give a task a SCHEDULED date when you want it on your plate.
+  ;;     Give it a DEADLINE only when a real due date exists.
+  ;;   - Keep most tasks at the default priority B. Old tasks then rise
+  ;;     to the top of Next by themselves. Use [#A] to pin a task to the
+  ;;     top. Use [#C] to push a task down.
+  ;;   - Work from the top of Next. Set PROG when you start.
+  ;;   - Review the Backlog from time to time. Schedule each task to
+  ;;     promote it, or set DROP.
+  ;;   - If a deadline task must start early, schedule it too.
+  (org-todo-keywords
+   '((sequence "TODO(t)" "PROG(p)" "WAIT(w@/!)" "|" "DONE(d!)" "DROP(x@)")))
   ;; Agenda configuration
   (org-agenda-span 'week)
-  ;; Hide tasks that are scheduled in the future.
-  (org-agenda-todo-ignore-scheduled 'future)
-  ;; Use "second" instead of "day" for time comparison.
-  ;; It hides tasks with a scheduled time like "<2020-11-15 Sun 11:30>"
-  (org-agenda-todo-ignore-time-comparison-use-seconds t)
-  ;; Hide the deadline prewarning prior to scheduled date.
-  (org-agenda-skip-deadline-prewarning-if-scheduled 'pre-scheduled))
+  ;; Default lookahead. Override per item with a cookie: <2026-12-25 Fri -2m>
+  (org-deadline-warning-days 14)
+  ;; Next is ordered by priority, then oldest scheduled date. Its top is NEXT.
+  (org-agenda-custom-commands
+   '(("d" "Dashboard"
+      ((agenda ""
+               ((org-agenda-overriding-header "Deadlines")
+                (org-agenda-span 'day)
+                (org-agenda-entry-types '(:deadline))))
+       (agenda ""
+               ((org-agenda-overriding-header "Calendar")
+                (org-agenda-span 14)
+                (org-agenda-start-on-weekday nil)
+                (org-agenda-entry-types '(:timestamp :sexp :deadline))
+                ;; Show deadlines only on their due date. 0 also overrides
+                ;; per-item cookies. The Deadlines block shows the rest.
+                (org-deadline-warning-days 0)
+                (org-deadline-past-days 0)))
+       (todo "PROG"
+             ((org-agenda-overriding-header "In progress")))
+       (tags-todo "SCHEDULED<=\"<today>\"-TODO=\"PROG\""
+                  ((org-agenda-overriding-header "Next")
+                   (org-agenda-sorting-strategy '(priority-down scheduled-up))))
+       (todo "TODO|WAIT"
+             ((org-agenda-overriding-header "Backlog")
+              (org-agenda-skip-function
+               '(org-agenda-skip-entry-if 'scheduled 'deadline 'timestamp)))))))))
 
 (use-package package-vc
   ;; Native ability of package.el to manage vc sources.
