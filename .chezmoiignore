@@ -2,6 +2,7 @@ README.md
 CLAUDE.md
 dnffile
 chrome-extensions
+claude-plugins
 .config/emacs/gnus.el
 {{ if ne .chezmoi.os "darwin" -}}
 .zshrc
