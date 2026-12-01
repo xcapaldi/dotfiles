@@ -5,5 +5,12 @@
     type = "git-repo"
     url = "https://github.com/robertmeta/nofrils.git"
 {{ if eq .chezmoi.os "darwin" -}}
+[".claude/skills/gh-stack"]
+    type = "archive"
+    url = "https://github.com/github/gh-stack/archive/main.tar.gz"
+    exact = true
+    stripComponents = 3
+    include = ["*/skills/gh-stack/**"]
+    refreshPeriod = "168h"
 {{ else if eq .chezmoi.os "linux" -}}
 {{ end -}}

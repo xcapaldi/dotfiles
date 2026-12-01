@@ -4,7 +4,7 @@ My dotfiles leverage [chezmoi](https://www.chezmoi.io/) to manage:
 
 * MacOS work machine
 * WSL2 Ubuntu system under Windows 11
-* Superficially Fedora homelab server
+* Fedora homelab server
 
 I previously use Linux as my primary machine and under those circumstances I rolled with a minimal [Fedora](https://fedoraproject.org/) setup.
 I now use [Homebrew](https://brew.sh/) as the package manager on MacOS and WSL.
@@ -71,6 +71,16 @@ To load an extension:
    The file picker hides dot directories, so type the path.
 
 After you change an extension, click the reload icon on its card in `chrome://extensions` and refresh the page.
+
+## Claude (Code)
+
+When possible add a [Claude Code Marketplace](https://code.claude.com/docs/en/plugins/create-marketplace) directly to `settings.json` in `extraKnownMarketplaces`.
+Claude Code is then responsible for updating the plugins contained.
+This is especially important for Claude Code because plugins can contain MCP server definitions, Skills, Hooks, Agents and [Mods](https://code.claude.com/docs/en/plugins/mods/overview).
+Other coding harnesses don't support this layout (or even Mods at all).
+For the occasional skill or tooling not exposed as part of a marketplace, use [Chezmoi](https://www.chezmoi.io/user-guide/include-files-from-elsewhere/)'s `.chezmoiexternal.toml` to manage those skills or resources.
+Github CLI has [it's own tool](https://cli.github.com/manual/gh_skill), `gh skill`, which is useful for `gh skill preview` and `gh skill publish` but since it only works with Github, we rely on Chezmoi for more generic management.
+In addition, we can have our own marketplace for personal plugins we may want to manage via that interface.
 
 ## Homelab
 

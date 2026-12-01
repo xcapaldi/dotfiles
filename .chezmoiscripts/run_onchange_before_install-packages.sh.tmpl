@@ -2,8 +2,11 @@
 
 {{ if (eq .chezmoi.os "darwin") -}}
 xcode-select --install
+gh extension install github/gh-stack
 gh extension install davidraviv/gh-clean-branches
 gh extension upgrade davidraviv/gh-clean-branches
+# The Software Development Kit Manager for Java
+#curl -s "https://get.sdkman.io" | bash
 {{ else if (and (eq .chezmoi.os "linux") (not (.chezmoi.kernel.osrelease | lower | contains "microsoft"))) -}}
 # bare metal linux 
 {{ else if (and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft")) -}}
@@ -29,7 +32,4 @@ sudo apt-get install --assume-yes \
 sudo snap refresh
 sudo snap install emacs --classic
 sudo snap install chezmoi --classic
-{{ else if (eq .chezmoi.os "darwin") -}}
-# The Software Development Kit Manager for Java
-curl -s "https://get.sdkman.io" | bash
 {{ end -}}
