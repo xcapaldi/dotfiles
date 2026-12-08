@@ -1,0 +1,67 @@
+#+TITLE: Review: {{TITLE}} #{{N}}
+#+STARTUP: overview inlineimages
+#+TODO: TODO WAIT | DONE DROP
+
+{{AUTHOR}} · ={{BASE}}= ← ={{HEAD}}= · +{{ADD}}/−{{DEL}} in {{FILES}} files · CI: {{CI}} · Review: {{REVIEW_STATE}}
+[[{{PR_URL}}/files][Open review pane]]
+
+* In short
+:PROPERTIES:
+:VISIBILITY: all
+:END:
+{{IN_SHORT}}
+
+| blocker | major | minor | nit |
+|---------+-------+-------+-----|
+| {{N}}   | {{N}} | {{N}} | {{N}} |
+
+* Findings
+:PROPERTIES:
+:VISIBILITY: children
+:END:
+# One heading per finding, most severe first.
+# Priority: [#A] blocker, [#B] major, [#C] minor or nit. Mark DONE when handled, DROP when dismissed.
+** TODO [#A] {{FINDING_TITLE}}                                         :blocker:
+[[{{PR_URL}}/files#diff-{{PATH_SHA256}}R{{LINE}}][={{PATH}}:{{LINE}}=]] · {{VERDICT}}
+
+{{WHAT_IS_WRONG}}
+
+*Failure:* {{FAILURE_SCENARIO}}
+
+*** Draft comment
+#+begin_quote
+{{DRAFT_COMMENT}}
+#+end_quote
+
+* Reading order
+| # | File                                               | Why read it | Tag  |
+|---+----------------------------------------------------+-------------+------|
+| 1 | [[{{PR_URL}}/files#diff-{{PATH_SHA256}}][={{PATH}}=]] | {{ROLE}}    | core |
+
+* Picture
+#+begin_src mermaid :file review-{{REPO}}-{{N}}-flow.png :theme neutral :background-color transparent
+flowchart TD
+    A[Request] --> B[Auth]
+    B --> C["✨ Changed part"]
+    C --> D[Handler]
+#+end_src
+
+#+RESULTS:
+[[file:review-{{REPO}}-{{N}}-flow.png]]
+
+* Context
+** Linked issues
+- [[{{URL}}][{{ISSUE}}]]: {{ONE_LINE}}
+** Series and stack
+** History of the changed code
+** Callers not updated
+- [[{{BLOB_PERMALINK}}][={{PATH}}:{{LINE}}=]]: {{ITEM}}
+** Discussion so far
+
+* Questions for the author
+1. {{QUESTION}}
+
+* PR description
+#+begin_src markdown
+{{BODY}}
+#+end_src

@@ -1,198 +1,268 @@
 ---
 name: write-pr-description
-description: "Write PR descriptions that serve as a durable, readable record for both the current reviewer and future readers. Use this skill whenever opening or editing a pull request description."
+description: "Write PR descriptions that give the reviewer a clear picture of the goal and the change before they read the code, and serve as a durable record for future readers. Use this skill whenever opening or editing a pull request description."
 user-invocable: false
 ---
 
 # Pull Requests
 
-A PR description is a **permanent record**, not a disposable ticket.
-The current reviewer reads it once; future engineers read it when they `git blame` a line of code years later trying to understand *why* a change was made. 
-Write succinctly for both audiences.
+A pull request is a piece of UX.
+The user is the reviewer: a human or an AI, with limited attention, who must decide if the change is correct.
+A second user comes later: an engineer who runs `git blame` on a line and asks *why*.
+Design every PR so that both users get a clear picture fast, and feel confident when they open the Files tab.
 
-The visible description should fit in **a single screen height**, read top to bottom without scrolling. 
-Everything else (screenshots, test steps, logs, full rationale) goes into collapsed `<details>` blocks **if needed** which the reviewer can expand on demand.
+## Before you write
 
-## What the visible copy must answer
+Collect the facts first. 
+Do not write from memory of the session.
 
-Study of real-world PRs shows human-written descriptions have a *median of 56 words* and reviewers do best on small, single-purpose changes (~200–400 lines).
-Lead with brevity. 
-The visible copy needs only:
+- The full diff against the base: `gh pr diff <n>` or `git diff <base>...HEAD`.
+- The commits and their messages.
+- The linked issue or ticket, and the larger project or epic, if there is one.
+- Earlier PRs in the same series (`gh pr list --author @me --state all --search "<topic>"`).
+- The title style of the repo: `gh pr list --state merged --limit 20 --json title`. Follow it.
 
-- **Why** the change exists -- the motivation, linked issue, or user report.
-  This is the part `git blame` readers come back for.
-- **What** changed, in one or two sentences at a high level.
+Then answer these questions in one sentence each. 
+If you cannot, the PR is not ready, or it is too big.
 
-That's it.
-Do **not**:
+1. What problem does this solve, and for whom?
+2. What does the PR change to solve it?
+3. Where is the risk? What could break?
+4. What do I want from the reviewer?
 
-- Restate the diff.
-  The diff is one click away and always more accurate than prose.
-- Paste code-change diffs into the description. 
-  Reviewers read the real diff in the Files tab.
-- Enumerate every file or function touched. 
-  If the change list is long, the PR is probably too big -- consider splitting it.
+## Anatomy of a description
 
-Aim for **roughly 50–150 words visible**.
-A one-line fix may need a single sentence.
-When you feel the urge to write more, that detail almost always belongs in a `<details>` block instead.
+Use this order. 
+Every part except the lead is optional. 
+Add a part only when it earns its place.
 
-## Structure that stays scannable
+| Part | Purpose | Form |
+|---|---|---|
+| **Context banner** | Place the PR in a stack, series or project | One `[!NOTE]` alert. Only for multi-PR work |
+| **Lead** | Why + what | One short paragraph. No heading above it |
+| **Picture** | Show the shape of the change | A diagram, table or before/after |
+| **Reviewer guide** | Where to look, and what feedback you want | 2–4 bullets |
+| **Alert** | The one thing a reviewer must not miss | One `[!WARNING]` or `[!CAUTION]` |
+| **Folds** | Detail on demand | `<details>` blocks |
+| **Footer** | Close issues, link tickets | `Closes #123` |
 
-- **Start with the text, not a heading.**
-  The PR title is already the first heading -- open the body with a plain paragraph of *why + what*. 
-  No `# Summary`, no heading of any kind before the first words.
-- **Avoid sections.** 
-  Most PRs need none.
-  A single text block plus a couple of folded `<details>` is the target shape.
-  Add a heading only when there is genuinely distinct content that earns one.
-- **Never use generic section titles.** 
-  `What` / `Why` / `How`, `Summary`, `Overview`, `Description`, `Changes` -- these carry no information.
-  If a section is worth a heading, name it for its actual content (`Migration steps`, `Rollback`), otherwise drop the heading entirely.
-- Keep prose in short lines; break reasoning or notable points into bullets.
-- Fold anything optional (see below).
+The visible part (everything outside folds) must fit on one screen.
+For most PRs that is 50–150 words plus one picture.
+A one-line fix needs one sentence.
 
-## Write in Simplified Technical English
+### Lead
 
-Write the description in the spirit of Simplified Technical English -- short active sentences, plain consistent words, no jargon or filler. 
-See the `simplified-technical-english` skill for the full rules.
+Open with the purpose, as a plain paragraph. 
+The title is already the heading.
 
-## GitHub markdown features
+- Start with what the PR does: "Fixes …", "Adds …", "Removes …".
+- Give the reason in the same paragraph. 
+  Link the issue, incident or user report.
+- Give enough context that a reader who does not know the project history understands the problem. 
+  Do not make them open the ticket to learn *why*.
 
-Use GitHub's advanced markdown to keep the visible copy tight and push detail out of the way.
+### Picture
 
-### 1. Collapsed sections — your main tool
+One good picture replaces a paragraph. 
+Choose by the shape of the change:
 
-Reference: <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections>
+| The change… | Use |
+|---|---|
+| alters control flow or a call sequence | Mermaid `sequenceDiagram` or `flowchart TD` |
+| adds or changes states or a lifecycle | Mermaid `stateDiagram-v2` |
+| changes a schema or data model | Mermaid `erDiagram`, or a table of columns |
+| changes config, flags, limits or behaviour per case | A before/after table |
+| moves data between systems | Mermaid `flowchart` with the systems as nodes |
+| is a small layout or tree that Mermaid draws badly | An ASCII diagram in a `text` block |
+| changes UI or any visible output | Screenshots, before/after side by side |
+| changes performance | A table of numbers, with units and the method in a fold |
 
-This is how you keep the description to one screen.
-Put **test steps, screenshots, logs, stack traces, and any extended rationale** behind `<details>` blocks. 
-The content stays searchable and permanently archived, but the reviewer chooses when to see it.
+Rules for pictures:
 
-```markdown
-<details>
-<summary>Test plan</summary>
+- **Tall, not wide.** 
+  The PR column is narrow. 
+  Use `flowchart TD`, not `LR`, for more than 4 nodes.
+- **Small.** 3–8 nodes. 
+  Show only the part that changes. 
+  Put a large diagram in a fold.
+- **Mark the change.** 
+  Label new or changed nodes, for example `New["✨ Cache"]` (Mermaid does not render `:shortcodes:`), or use a `classDef` with a single highlight style.
+- **No diff in prose.** 
+  Do not paste code that is in the diff. 
+  Show code only when it is not in the diff: a command, a config sample, an output.
 
-- [x] Unit test covering the new timeout value
-- [x] Manual: reproduced the original 504 on staging, confirmed fixed
+### Reviewer guide
 
-</details>
+Tell the reviewer how to spend their attention. 
+Use bullets, and reference code by path in backticks.
 
-<details>
-<summary>Screenshots</summary>
+- Where to start reading, when it is not obvious.
+- The risky part, and why it is risky.
+- What is mechanical and can be skimmed (renames, generated code, moved files).
+- The kind of feedback you want: a check of the approach, a close read of one function, a naming review.
 
-![before](https://.../before.png)
-![after](https://.../after.png)
+To show a specific line, paste a permalink (`https://github.com/<o>/<r>/blob/<sha>/<path>#L10-L20`) on its own line. 
+GitHub renders it as a code snippet.
 
-</details>
-```
+Skip the guide when the diff is small and obvious.
 
-Add `open` to start expanded: `<details open>`.
-Leave one blank line after `<summary>` so nested markdown renders correctly.
+### Alerts
 
-### 2. Alerts (callouts)
+Use at most one alert in the visible part, plus the context banner.
+Choose by consequence:
 
-Reference: <https://github.com/orgs/community/discussions/16925>
+- `[!NOTE]`: the context banner. Background the reader needs.
+- `[!IMPORTANT]`: a decision the reviewer must make, or a required order of deploy.
+- `[!WARNING]`: a breaking change, a migration, or a manual step.
+- `[!CAUTION]`: a risk of data loss, a security effect, or an action that cannot be undone.
 
-Highlight critical information so reviewers cannot miss it. 
-Five types, case-sensitive, on their own line:
+Never nest alerts. Never put an alert inside a fold.
 
-```markdown
+### Folds
+
+Put on-demand detail in `<details>` blocks. Give each `<summary>` a specific name, so the reader knows what they get before they open it.
+
+- Good: `<summary>Why not a fixed window</summary>`, `<summary>Latency before and after</summary>`
+- Bad: `<summary>Details</summary>`, `<summary>More info</summary>`
+
+Typical folds: rejected alternatives, design rationale, large diagrams, screenshots, logs, benchmarks, rollout steps.
+Leave one blank line after `</summary>` and before `</details>`, or the markdown inside does not render.
+Use `<details open>` only for content most reviewers need but that is long.
+
+### Testing
+
+Do not add a test section by default. 
+Test results go in a PR comment.
+Add a `Testing` fold only when the reviewer must do something special to test: a setup, a feature flag, a data fixture, a manual step.
+Then write it as numbered steps, one action per step.
+
+### Footer
+
+- `Closes #123` or `Fixes #123` for issues this PR closes. One per line.
+- Links to tickets, design docs and related PRs that do not fit in the lead.
+- Ticket IDs go here or in the lead. Never in the code.
+
+## Style
+
+- Write in Simplified Technical English. 
+  See the `simplified-technical-english` skill.
+- **Do not hard-wrap.** 
+  GitHub renders a single newline in a PR body as a line break. 
+  Write each paragraph and each bullet on one line.
+- **No generic headings.** 
+  Never `Summary`, `Overview`, `Changes`, `What`, `Why`, `How`. 
+  Most PRs need no headings. 
+  If a part earns a heading, name it for its content: `Rollout order`, `Schema change`.
+- **Bold** a key term once, where it is defined. 
+  Do not bold whole sentences.
+- Use `code` for paths, identifiers, flags, commands and values.
+- Use tables for anything with two or more dimensions. 
+  Keep them to 2–4 columns.
+- Use task lists (`- [ ]`) only for steps someone must still do, such as follow-up work or deploy steps. 
+  Never for work that is done.
+- Use `<kbd>` for keys, footnotes (`[^1]`) for a side remark that would break the flow, and `<sub>` for small print.
+- Mention people (`@login`) only when you need them, and say why: "@login, please check the retry logic. 
+  You wrote the original." 
+  A mention sends a notification.
+
+### Emoji
+
+Emoji are signposts, not decoration. 
+Use 0–3 in a description.
+Use them only as a fixed marker at the start of a line, a table cell or a summary, and always with the same meaning:
+
+| Emoji | Meaning |
+|---|---|
+| `:books:` 📚 | Stack, series or project context |
+| `:point_right:` 👉 | This PR, in a list of PRs |
+| `:mag:` 🔍 | Look closely here |
+| `:zap:` ⚡ | Performance |
+| `:lock:` 🔒 | Security |
+| `:warning:` ⚠️ | Risk, in a table cell (use an alert in prose) |
+| `:white_check_mark:` ✅ / `:x:` ❌ | Yes / no, before / after, in a table |
+
+Never put emoji in the title, in headings, or inside a sentence.
+
+### Screenshots
+
+Add screenshots when the change has a visible result: UI, CLI output, a dashboard, a rendered document.
+Put before and after side by side in a table, and fix the width so both fit:
+
+~~~markdown
+| Before | After |
+|---|---|
+| <img src="…" width="400"> | <img src="…" width="400"> |
+~~~
+
+You cannot upload images with `gh`. Put a hidden placeholder where each image goes, such as `<!-- screenshot: settings page, after -->`, and tell the user which images to drag in.
+For text output, use a `text` code block, not a screenshot.
+
+## Series and projects
+
+When the PR is one part of a bigger change (a stack, a numbered series, an epic), the reviewer must see the whole goal before the part.
+Open with a context banner:
+
+~~~markdown
 > [!NOTE]
-> General information the reader should notice.
-
-> [!TIP]
-> Optional guidance that makes the reviewer's life easier.
-
-> [!IMPORTANT]
-> Crucial for understanding or reviewing this change.
-
-> [!WARNING]
-> Demands immediate attention — breaking change, migration required, etc.
-
-> [!CAUTION]
-> Negative consequences possible — data loss risk, security implication.
-```
-
-Use sparingly, and only for something genuinely critical. 
-Everything-is-important means nothing is.
-
-### 3. Code blocks with syntax highlighting
-
-Reference: <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-and-highlighting-code-blocks>
-
-Tag fenced blocks with a language identifier when you *do* need code -- a command to reproduce a bug, a config snippet, sample output. 
-Not for restating the diff.
-
-~~~markdown
-```bash
-$ cargo test --all
-```
+> :books: **Part 2 of 3: Rate-limit the public API** ([tracking issue](https://…))
+> Part 1 added the limit settings. This PR adds the limiter. Part 3 turns it on for each route.
 ~~~
 
-### 4. Diagrams
+The banner says: the overall goal, what came before, what this part adds, and what comes next.
+Keep it to three lines.
 
-Reference: <https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams>
+## Edit an existing description
 
-When the change touches control flow, data flow, or architecture, a small diagram can replace paragraphs -- but if it's large, fold it.
-GitHub renders Mermaid, GeoJSON, TopoJSON, and ASCII STL from fenced code blocks. 
-GitHub's UI is vertical and narrow, so prefer diagrams that are taller rather than wider.
+- Re-fetch the live body first: `gh pr view <n> --json body -q .body`. 
+  The user may have edited it on GitHub. 
+  Keep their edits that are still true, and say in your report what you kept.
+- Write the body to a file and apply it with `gh pr edit <n> --body-file <file>`. 
+  Do not pass a long body inline.
+- Update the description when the PR changes. 
+  A description that no longer matches the code is worse than none.
+
+## Example
 
 ~~~markdown
+> [!NOTE]
+> :books: **Part 2 of 3: Rate-limit the public API** ([tracking issue](https://…))
+> Part 1 (#210) added the limit settings. This PR adds the limiter. Part 3 turns it on for each route.
+
+Adds `RateLimiter`, a token-bucket limiter with one bucket per API key. One client can send enough requests to slow the API for all other clients (#198). No route uses the limiter yet.
+
 ```mermaid
-sequenceDiagram
-    Client->>+API: GET /users/123
-    API->>+Cache: lookup(123)
-    Cache-->>-API: miss
-    API->>+DB: SELECT ...
-    DB-->>-API: row
-    API-->>-Client: 200 OK
+flowchart TD
+    Req[Request] --> MW[Auth middleware]
+    MW -.->|part 3| RL["✨ RateLimiter"]
+    RL --> H[Route handler]
 ```
+
+- :mag: Start at `limiter.go`. The refill logic in `take` is the risky part. Two requests at the same time must not both take the last token.
+- `mock_clock.go` is generated. Skim it.
+- I want a check of the default limits and the error response.
+
+<details>
+<summary>Why a token bucket, not a fixed window</summary>
+
+…
+
+</details>
+
+Closes #199
 ~~~
 
-Prefer Mermaid over pasted screenshots of diagrams: it stays editable, diffable, and readable on mobile.
+## Checklist
 
-## Putting it together -- example
-
-The entire thing above the fold is three short lines.
-Everything else is one expand away.
-
-```markdown
-Fixes the 5-second auth timeout that caused intermittent 504s for users on
-high-latency connections (see #4821). Raises the default request timeout to 30s.
-
-> [!IMPORTANT]
-> Downstream services relying on the old 5s timeout should review before merging.
-
-<details>
-<summary>Test plan</summary>
-
-- [x] Unit test covering the new timeout value
-- [x] Manual: reproduced the original 504 on staging, confirmed fixed
-
-</details>
-
-<details>
-<summary>Repro logs (before fix)</summary>
-
-```
-2026-04-22T14:03:11Z ERROR upstream timeout after 5.01s
-```
-
-</details>
-```
-
-## Checklist before submitting
-
-- [ ] Title is imperative and under ~70 chars
-- [ ] Body opens with a plain text block, no heading before the first words
-- [ ] No generic section titles (`What`/`Why`/`How`/`Summary`/`Changes`); ideally no sections at all
-- [ ] Written in Simplified Technical English — short active sentences, consistent plain words
-- [ ] Visible description fits in one screen height (~50–150 words)
-- [ ] Reader can understand *why* without opening linked tickets
-- [ ] No diff restated and no code-change diffs pasted into the description
-- [ ] Screenshots, test steps, logs, and extended detail are behind `<details>`
-- [ ] At most one alert, used only for a genuinely critical note
-- [ ] Any code blocks have language tags
-- [ ] Lines are **not** split
-- [ ] A future reader doing `git blame` six months from now will have what they need
+- [ ] Title follows the repo style and is under ~70 characters
+- [ ] Body opens with the lead (or the context banner), with no heading before it
+- [ ] A reader understands *why* without opening a linked ticket
+- [ ] Multi-PR work has a context banner with the overall goal
+- [ ] The visible part fits on one screen
+- [ ] A picture is used where it replaces prose, and it is tall and small
+- [ ] The reviewer knows where to start and what feedback you want
+- [ ] At most one alert besides the banner, and none inside a fold
+- [ ] Emoji: 0–3, only as markers, never in the title or headings
+- [ ] No test section, unless the reviewer must do special steps to test
+- [ ] No diff restated, no generic headings, no hard-wrapped lines
+- [ ] Every fold has a specific `<summary>`
+- [ ] Simplified Technical English
