@@ -15,7 +15,6 @@
       {{- if eq .chezmoi.os "darwin" }}
       "Bash(GOOGLE_CLOUD_PROJECT=\"optable-platform-dev\" GOOGLE_CLOUD_REGION=\"northamerica-northeast1\" go test:*)",
       {{- end }}
-      "Bash(emacsclient:*)",
       "Bash(gh label list:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
@@ -52,6 +51,7 @@
       "mcp__claude_ai_Slack__slack_search_public_and_private",
       "mcp__claude_ai_Slack__slack_search_channels",
       "mcp__claude_ai_Slack__slack_search_users",
+      "mcp__emacs__open",
       {{- end }}
       "WebFetch(domain:docs.cloud.google.com)",
       "WebFetch(domain:docs.github.com)",
@@ -98,6 +98,7 @@
     "grafana-core@grafana-skills": true,
     "grafana-cloud@grafana-skills": true,
     "slack@claude-plugins-official": true,
+    "emacs@my-marketplace": true,
     {{- else if (eq .chezmoi.os "linux") }}
     "gopls-lsp@claude-plugins-official": true,
     {{- end }}

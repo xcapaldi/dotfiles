@@ -13,6 +13,11 @@
       "name": "tutor",
       "source": "./plugins/tutor",
       "description": "Learn step by step, practice, build with a tutor, and make Anki or org-drill decks"
+    },
+    {
+      "name": "emacs",
+      "source": "./plugins/emacs",
+      "description": "Open a file or directory in Emacs with /emacs (macOS only)"
     }
   ]
 }
