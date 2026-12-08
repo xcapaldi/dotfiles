@@ -56,6 +56,7 @@
   (minibuffer-depth-indicate-mode 1) ; Indicate minibuffer recursive depth when recursion enabled
   (repeat-mode 1) ; Quickly repeat certain commands by pressing the last key
   (which-function-mode 1) ; Display the
+  (setq ns-pop-up-frames nil) ; Open files from Finder or `open -a Emacs` in the selected frame
 
   ;; other settings
   (set-default-coding-systems 'utf-8) ; UTF8 by default
