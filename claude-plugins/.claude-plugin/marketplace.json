@@ -8,6 +8,11 @@
       "name": "coach",
       "source": "./plugins/coach",
       "description": "Coach"
+    },
+    {
+      "name": "tutor",
+      "source": "./plugins/tutor",
+      "description": "Learn step by step, practice, build with a tutor, and make Anki or org-drill decks"
     }
   ]
 }

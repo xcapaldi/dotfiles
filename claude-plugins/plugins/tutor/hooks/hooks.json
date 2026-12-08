@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PLUGIN_ROOT}/hooks/validate_graph.py\"; if command -v uv >/dev/null 2>&1; then uv run --quiet --script \"$H\"; else python3 \"$H\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

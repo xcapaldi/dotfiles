@@ -1,0 +1,8 @@
+{
+  "name": "tutor",
+  "version": "0.1.0",
+  "description": "Learn step by step, practice, build with a tutor, and make Anki or org-drill decks",
+  "author": {
+    "name": "Xavier Capaldi"
+  }
+}
