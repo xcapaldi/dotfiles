@@ -29,6 +29,7 @@ Glob `.tutor/**/*.json` to list the topics.
 - **The request matches a topic:** resume it. 
   Read its `.md` and `.json`, and the area file if it is a sub-topic.
   If the topic has a deck (`<topic>.anki.txt` or `<topic>.drill.org`), say so in one line and remind the user to review it.
+  Then go to step 5.
 - **The request is new:** it becomes a new topic, or a sub-topic if it belongs in an existing area. 
   Go to step 2.
 - **No request, and topics exist:** list them with their goals and progress, and ask which to continue, or what new thing to learn.
@@ -70,7 +71,7 @@ Make it an area:
 
 ## 4. Knowledge graph
 
-Build the knowledge graph before you probe: the path from foundations to the goals.
+Build the knowledge graph before the first quiz: the path from foundations to the goals.
 
 1. If the knowledge graph has claims, reuse them. 
    Extend it only where it is thin.
@@ -91,40 +92,78 @@ Build the knowledge graph before you probe: the path from foundations to the goa
 
 Go back to a claim's `source` link when you need more than the claim: to split a claim, to answer a question, to give an example, or when the learner doubts a fact.
 
-## 5. Probe
+## 5. Session
 
-Find where the learner stands on the knowledge graph:
+Every session after the knowledge graph exists has the same shape: a short quiz, then a lesson.
+Most of the session is the lesson.
+Topics continue over many sessions, until every goal is `held`.
 
-1. Check claims from the deepest that are likely known, up toward the goals.
-   Stop on a route at its first gap. 
+1. **Quiz** (step 6): at most 5 questions.
+   It finds where to teach. 
+   It does not teach and it is not the session.
+2. **Lesson** (step 7): teach 1–3 claims that are ready to teach.
+3. **Close** (step 9).
+
+Do not start a second quiz in the same session.
+If the learner wants more questions, teach more claims, or offer `tutor:practice`.
+
+## 6. Quiz
+
+Pick at most 5 claims to check, in this order:
+
+1. **First session of a topic:** the claims that decide where to start.
+   Check from the deepest claims that are likely known, up toward the goals.
+   Stop on a route at its first gap.
    Skip a route when a higher claim on it passes.
-2. If the learner says they already know something, add a check with `ok: true` and `selfReported: true`, and check it later when it matters.
+2. **Later sessions:** 1–2 `learned` claims from an earlier day (spaced recall), and the claims the next lesson builds on.
+   If none of these exist, skip the quiz.
 
-Keep the probe short. 
-Its job is to find where to start and what to skip.
+Every quiz question has a "Not sure" option.
+Tell the learner once, the first time: "Pick Not sure instead of guessing. A guess hides what I need to teach."
 
-## 6. Plan
+Record a quiz answer like this:
 
-Show the learner the part of the knowledge graph they still need, as a short indented tree of main ideas. 
-It is an overview at low resolution, not a list of lessons. 
+- **Right, with reasoning that shows understanding:** add a check with `ok: true`.
+- **Right, with no reasoning:** ask for it in one line.
+  If they cannot give it, treat the answer as a guess.
+- **A guess, "Not sure", or wrong:** add a check with `ok: false`, and the misconception as `note` if there is one.
+- **The learner says they know it, and you have no time to check:** add a check with `ok: true` and `selfReported: true`.
+
+Then show the learner what to learn next as a short indented tree of main ideas, with the claims that passed marked.
+It is an overview at low resolution, not a list of lessons.
 Change it when evidence shows the learner knows more or less than you thought, and say so.
+Go to the lesson at once.
 
-## 7. Teach
+## 7. Lesson
 
-Pick a claim that is ready to teach (see `workspace.md`). 
-Move one reasoning step at a time: one step adds one claim that follows from claims the learner holds.
+Pick a claim that is ready to teach (see `workspace.md`).
+Prefer gaps that the quiz found.
+Teach it before you ask anything about it.
 
-1. Present the step in its clearest form. 
-   Often this is a short prediction question first: "what do you expect happens when …?" then the explanation.
-   State a foundation plainly. 
-   If you can, give the problem that makes it necessary.
-2. Check it.
-3. Pass: add a check with `ok: true` and `taught: true`. 
-   If the step was not in the knowledge graph, add the node first, with its route.
-4. Fail: add a check with `ok: false` and the misconception as `note`. 
-   Repair it before you continue: a smaller step, a different route, or a missing premise (add it to the knowledge graph). 
-   Then check again. 
-   Do not build on a claim that is not `learned` or `held`.
+For each claim:
+
+1. **Motivate.** 
+   Give the problem that makes the claim necessary, or a short prediction question: "what do you expect happens when …?".
+   A prediction is not graded.
+2. **Explain.** 
+   State the claim in its clearest form, then show why it is true from claims the learner holds.
+   Give at least one worked example: a concrete case, step by step.
+   For a skill, show it done, and say what you look at at each step.
+   Use the claim's `source` when the example or the explanation needs more than the claim.
+3. **Contrast.** 
+   Show the common mistake (from the misconceptions) next to the right form, and why it is wrong.
+4. **Let the learner ask.** 
+   Ask if anything is unclear before you check.
+5. **Check** (see Checks below): one question that the explanation does not answer word for word.
+   - Pass: add a check with `ok: true` and `taught: true`.
+     If the step was not in the knowledge graph, add the node first, with its route.
+   - Fail: add a check with `ok: false` and the misconception as `note`.
+     Teach it again a different way: a smaller step, a different example, or a missing premise (add it to the knowledge graph).
+     Then check again.
+     Do not build on a claim that is not `learned` or `held`.
+
+A lesson has more explanation than questions. 
+If you asked two questions in a row without teaching between them, you are quizzing: stop and teach.
 
 While you teach, make it easy: difficulty uses up the working memory the learner needs to understand. 
 Difficulty belongs in practice.
@@ -136,10 +175,10 @@ Write like a good textbook author, not a narrator of the method:
 - Use glossary terms. 
   Every sentence installs understanding or it goes.
 
-## Checks
+## 8. Checks
 
 Use `AskUserQuestion`. 
-One question per call, 2–4 options.
+One question per call, 2–4 options, plus "Not sure" in the quiz.
 
 - Test understanding, not recognition. 
   Wrong options are the mistakes a person with a specific misconception makes. 
@@ -151,16 +190,19 @@ One question per call, 2–4 options.
   A right answer with wrong reasoning is a fail. 
   If the step matters and they gave no reasoning, ask for it.
 
-## 8. Finish
+## 9. Close
 
-- **Concept goal:** ask the learner to explain in their own words why it is true. 
-  If it holds, add a check with `ok: true` and `taught: true` to the goal.
-- **Skill goal:** check it with a short task that uses the skill. 
-  Then point to volume: practice, an Anki or org-drill deck, and the communities in Resources.
+- **A goal whose claims are all `learned` or `held`:**
+  - Concept goal: ask the learner to explain in their own words why it is true. 
+    If it holds, add a check with `ok: true` and `taught: true` to the goal.
+  - Skill goal: check it with a short task that uses the skill. 
+    Then point to volume: practice, an Anki or org-drill deck, and the communities in Resources.
+- Say only what this session taught as new.
+  Claims that only passed the quiz were not learned today: do not list them as learned.
+- What was taught today is `learned`, not yet `held`. 
+  The next session starts with a short quiz on a later day, and practice (`/tutor:start`) makes it stick.
+- Decks: if the topic has a deck, offer to add cards for what was taught today (`tutor:anki` or `tutor:org-drill`).
+  If it has none and the topic has facts to memorize, offer to create one.
 
-Remind the learner that what they learned today is `learned`, not yet `held`: practice on a later day (`/tutor:start`) makes it stick.
-
-Decks: if the topic has a deck, offer to add cards for what was learned today (`tutor:anki` or `tutor:org-drill`).
-If it has none and the topic has facts to memorize, offer to create one.
-
-End with 2–3 lines: what is now learned, the gaps that remain, and what comes next.
+End with 2–3 lines: what was taught today, the gaps that remain, and what the next lesson teaches.
+The topic is done when every goal is `held`.
