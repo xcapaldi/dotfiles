@@ -103,7 +103,8 @@
     {{- end }}
     "chrome-devtools-mcp@chrome-devtools-plugins": true,
     "modern-web-guidance@claude-plugins-official": true,
-    "hookify@claude-plugins-official": true
+    "hookify@claude-plugins-official": true,
+    "tutor@my-marketplace": true
   },
   "extraKnownMarketplaces": {
     "chrome-devtools-plugins": {
@@ -116,6 +117,12 @@
       "source": {
         "source": "github",
         "repo": "grafana/skills"
+      }
+    },
+    "my-marketplace": {
+      "source": {
+        "source": "directory",
+        "path": "{{ .chezmoi.sourceDir }}/claude-plugins"
       }
     },
     "temporal-marketplace": {
