@@ -21,6 +21,9 @@ Do not write from memory of the session.
 - The linked issue or ticket, and the larger project or epic, if there is one.
 - Earlier PRs in the same series (`gh pr list --author @me --state all --search "<topic>"`).
 - The title style of the repo: `gh pr list --state merged --limit 20 --json title`. Follow it.
+{{- if ne .chezmoi.os "darwin" }}
+- The repo PR template, if there is one. See [Repository PR template](#repository-pr-template).
+{{- end }}
 
 Then answer these questions in one sentence each. 
 If you cannot, the PR is not ready, or it is too big.
@@ -29,6 +32,30 @@ If you cannot, the PR is not ready, or it is too big.
 2. What does the PR change to solve it?
 3. Where is the risk? What could break?
 4. What do I want from the reviewer?
+
+{{ if eq .chezmoi.os "darwin" -}}
+## Repository PR template
+
+Ignore the repo PR template (`.github/pull_request_template.md` and similar) completely.
+Do not use its headings, fields, checkboxes, comments or footer.
+Write the body from scratch with the rules in this skill.
+
+{{- else -}}
+## Repository PR template
+
+Many repos have a PR template: `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/`, or the repo root.
+Read it before you write.
+The template sets the sections that the team expects, but it is a form, not the output.
+Fill it like this:
+
+- **Keep** a template section only when it has content: `What Changed`, `How to Test`, `Notes` and similar. Use the template's heading text as it is. The rule against generic headings does not apply to template headings.
+- **Drop the first section's heading** when it is the purpose (`Why`, `Summary`, `Description`). Open the body with the lead paragraph, with no heading above it.
+- **Drop empty fields and sections.** If a field such as `Task ID:` has no value, remove the line. If a section has nothing to say, remove the heading.
+- **Drop the scaffolding:** all `<!-- -->` comments, placeholder checkboxes such as `- [ ] Tested`, and boilerplate footers such as `<sub>Comment /help …</sub>`.
+- **Follow the instructions in the template comments** (title format, ticket magic words), then delete the comments.
+- Put the parts of this skill (picture, reviewer guide, alert, folds) in the template section where they fit. Usually that is the section about the change.
+
+{{- end }}
 
 ## Anatomy of a description
 
@@ -133,7 +160,9 @@ Use `<details open>` only for content most reviewers need but that is long.
 
 Do not add a test section by default. 
 Test results go in a PR comment.
-Add a `Testing` fold only when the reviewer must do something special to test: a setup, a feature flag, a data fixture, a manual step.
+Add a `Testing` fold only when the reviewer must do something special to test: a setup, a feature flag, a data fixture, a manual step.{{- if ne .chezmoi.os "darwin" }}
+If the repo template has a test section, put the steps there instead, and remove the section when there are no special steps.
+{{- end }}
 Then write it as numbered steps, one action per step.
 
 ### Footer
@@ -150,7 +179,7 @@ Then write it as numbered steps, one action per step.
   GitHub renders a single newline in a PR body as a line break. 
   Write each paragraph and each bullet on one line.
 - **No generic headings.** 
-  Never `Summary`, `Overview`, `Changes`, `What`, `Why`, `How`. 
+  Never `Summary`, `Overview`, `Changes`, `What`, `Why`, `How`{{ if ne .chezmoi.os "darwin" }}, unless the repo template uses the heading{{ end }}. 
   Most PRs need no headings. 
   If a part earns a heading, name it for its content: `Rollout order`, `Schema change`.
 - **Bold** a key term once, where it is defined. 
@@ -181,7 +210,7 @@ Use them only as a fixed marker at the start of a line, a table cell or a summar
 | `:warning:` ⚠️ | Risk, in a table cell (use an alert in prose) |
 | `:white_check_mark:` ✅ / `:x:` ❌ | Yes / no, before / after, in a table |
 
-Never put emoji in the title, in headings, or inside a sentence.
+Never put emoji in the title, in headings, in an alert, or inside a sentence.
 
 ### Screenshots
 
@@ -261,7 +290,12 @@ Closes #199
 - [ ] A picture is used where it replaces prose, and it is tall and small
 - [ ] The reviewer knows where to start and what feedback you want
 - [ ] At most one alert besides the banner, and none inside a fold
-- [ ] Emoji: 0–3, only as markers, never in the title or headings
+- [ ] Emoji: 0–3, only as markers, never in the title, headings or alerts
+{{- if eq .chezmoi.os "darwin" }}
+- [ ] Repo PR template ignored: none of its headings, fields, checkboxes or footer
+{{- else }}
+- [ ] Repo template filled: empty fields, placeholder checkboxes, comments and boilerplate footers removed
+{{- end }}
 - [ ] No test section, unless the reviewer must do special steps to test
 - [ ] No diff restated, no generic headings, no hard-wrapped lines
 - [ ] Every fold has a specific `<summary>`
