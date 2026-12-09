@@ -44,6 +44,7 @@ Change git settings for `.tutor/` only as `start` describes, after the user agre
 ---
 topic: french/passe-compose
 area: french
+stage: teaching
 ---
 
 # Goal
@@ -67,6 +68,9 @@ _Avoid_: helper verb
 # Notes
 - Prefers examples first, then the rule.
 - 2026-12-02 research: what was researched, and why.
+- 2026-12-02 session: placement; checked C2, C3, C5
+- 2026-12-03 session: teaching; taught C3, C4; next: C6
+- 2026-12-03 project: write a postcard about last weekend (uses C1, C3)
 ```
 
 The sections are always in this order, with these headings. 
@@ -74,6 +78,8 @@ A section can be empty but stays in the file.
 The knowledge graph is not in this file: it is in `<topic>.json` next to it.
 
 **Front matter.** `topic` is the path of the file under `.tutor/` without `.md`. `area` is present only for a sub-topic.
+`stage` is `placement` while the first quiz of the topic is not finished, and `teaching` after it.
+An area file has no `stage`.
 
 ### Goal
 
@@ -107,6 +113,12 @@ Update it when the goal moves, and say so in Notes.
 ### Notes
 
 The learner's preferences, a short research log (date, what was researched, why), and goal changes with the reason.
+
+Two kinds of line have a fixed form, so a new session can pick up where the last one stopped:
+
+- `- <date> session: <stage>; taught C4, C5; next: C7`, at the end of each session.
+  In the placement, `checked` replaces `taught`.
+- `- <date> project: <what to build> (uses C4, C7)`, for each project suggested to the learner.
 
 ## Area file
 

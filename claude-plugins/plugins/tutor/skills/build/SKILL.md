@@ -86,5 +86,8 @@ Then come back to the step.
 ## 3. Finish
 
 When the first version works, ask the user to explain one design choice in their own words. 
-End with 2–3 lines: what they built, what went well, and the ideas to study next. 
-For an idea that is a gap or is not in any knowledge graph, suggest `/tutor:start` to learn it.
+End with 2–3 lines: what they built, what went well, and the ideas to study next.
+
+If some of those ideas are gaps, or are in no knowledge graph, offer a lesson on them with `AskUserQuestion`.
+If the user agrees, invoke `tutor:learn` with the idea, or the topic it belongs to, and follow it.
+An idea that is in no topic becomes a new topic or sub-topic there.

@@ -67,6 +67,7 @@ Skip findings that are style only, unless the user asks.
 Review technique is a subject. 
 Use the `code-review` topic in the workspace (see `${CLAUDE_PLUGIN_ROOT}/references/workspace.md`). 
 Create its files, `.tutor/code-review.md` and `.tutor/code-review.json`, the first time, with the goal: review code at a level that catches real bugs.
+Set `stage: teaching` in the front matter: reviews replace the placement quiz for this topic.
 
 - A technique is a claim, written in general terms, for example "trace each error return to where it is handled; a dropped error hides a failure".
   Look for the same technique in the knowledge graph before you add it.
@@ -81,3 +82,7 @@ Do not record facts about this PR or codebase.
 
 End with 3–4 lines: what the user caught, the techniques to practice, and one review habit to use on their next PR. 
 Do not post anything to the PR.
+
+If techniques failed today, offer a lesson on them with `AskUserQuestion`.
+If the user agrees, invoke `tutor:learn` with the `code-review` topic and follow it: it starts with the gaps.
+If `code-review` has techniques due for practice, you can offer `tutor:practice` with that topic instead.

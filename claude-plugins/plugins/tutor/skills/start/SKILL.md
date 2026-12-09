@@ -64,8 +64,10 @@ A request like "teach me X" is Learn. "Teach me while I build X" is Build.
 1. Claims due for practice: offer Practice first. 
    Spaced recall is what makes learning last.
 2. Topics in progress: offer to continue the most recent one (Learn).
+   If its `stage` is `placement`, say that the placement quiz is not finished.
 3. An open PR on this branch: offer Review of it.
 4. Uncommitted changes or a fresh project: offer Build.
+   If a topic has `held` goals and a `project:` line in Notes, you can offer that project as Build.
 5. No workspace yet: offer Learn. 
    In a repo, Learn offers the repo, its languages, or its techniques.
 6. A topic with a deck: remind the user to review it in Anki or org-drill.
