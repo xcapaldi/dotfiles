@@ -4,13 +4,13 @@ brew bundle --file=/dev/stdin <<EOF
 
 {{ if (and (eq .chezmoi.os "linux") (.chezmoi.kernel.osrelease | lower | contains "microsoft")) -}}
 brew "beancount"
-brew "d2"
 brew "gcc"
 brew "gh"
 brew "git"
 brew "go"
 brew "gopls"
 brew "jq"
+brew "mermaid-cli"
 brew "pandoc"
 brew "ripgrep"
 # brew "skills"

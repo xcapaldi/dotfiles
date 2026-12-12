@@ -258,13 +258,6 @@
 
 ;; elfeed
 
-(use-package elisp-autofmt
-  ;; https://codeberg.org/ideasman42/emacs-elisp-autofmt
-  ;; Autoformat elisp. Don't think about formatting.
-  :ensure t
-  :commands (elisp-autofmt-mode elisp-autofmt-buffer)
-  :hook (emacs-lisp-mode . elisp-autofmt-mode))
-
 (use-package embark
   ;; https://github.com/oantolin/embark
   ;; Contextual actions and capture of minibuffer listings.
@@ -909,7 +902,3 @@
 (load custom-file)
 
 ;;; init.el ends here
-
-;; Local variables:
-;; elisp-autofmt-load-packages-local: ("use-package" "use-package-core")
-;; end:
