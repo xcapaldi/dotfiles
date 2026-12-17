@@ -36,6 +36,13 @@ In the source it goes stale immediately.
 - `// AI: generated this helper`
 - `// TODO(2024-01): remove after migration`, long after the migration
 
+**The project that caused the code.** A generic tool outlives the project that needed it first.
+Describe the condition that the code depends on, and put the project in the PR description.
+Check names, file names and help text too, not only comments.
+
+- Bad: `// the new region's bucket, which the migration account cannot read`
+- Good: `// a bucket that only another account can read`
+
 **Perishable numbers and current-state stamps.** Measured times, counts and rates rot in silence.
 Nothing makes them update, and a stale number misleads the next person who sizes a timeout.
 Drop "currently" and "today" hedges, because the sentence states the same fact without them.
