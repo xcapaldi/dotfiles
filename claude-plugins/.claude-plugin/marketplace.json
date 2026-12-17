@@ -18,6 +18,11 @@
       "name": "emacs",
       "source": "./plugins/emacs",
       "description": "Open a file or directory in Emacs with /emacs (macOS only)"
+    },
+    {
+      "name": "dream",
+      "source": "./plugins/dream",
+      "description": "Learn from past sessions and propose skills, hooks and CLAUDE.md rules"
     }
   ]
 }

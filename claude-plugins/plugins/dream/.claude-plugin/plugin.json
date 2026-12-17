@@ -1,0 +1,16 @@
+{
+  "name": "dream",
+  "version": "0.1.0",
+  "description": "Learn from past Claude Code sessions: keep a wiki of recurring patterns, and propose skills, hooks and CLAUDE.md rules from it. Based on WikiSkill: https://arxiv.org/html/2608.27454v1",
+  "author": {
+    "name": "Xavier Capaldi"
+  },
+  "userConfig": {
+    "data_dir": {
+      "type": "directory",
+      "title": "Data directory",
+      "description": "Holds the wiki, session scores, drafts and decisions. It contains excerpts from your sessions, so use a private location, for example a synced drive. Do not use a repository that you push to a server.",
+      "required": true
+    }
+  }
+}
