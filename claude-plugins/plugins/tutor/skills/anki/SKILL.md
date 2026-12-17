@@ -20,8 +20,9 @@ If it is only a topic, choose the content yourself and verify facts you are not 
 If the scope or the size is not clear, ask one short question. 
 Else choose: about 20–40 notes for a topic, fewer for a small text.
 
-If the deck is for a tutor topic, the material is that topic: read `.tutor/<topic>.md` and `.tutor/<topic>.json`.
-Make notes for claims that are `learned` or `held`, and for glossary terms.
+If the deck is for a subject learned with the tutor, the material is its block (see `${CLAUDE_PLUGIN_ROOT}/references/block.md`).
+Make notes for claims at level 1 or higher, and for glossary terms.
+If the user names a section, use only that one.
 Do not make notes for gaps or for claims not yet taught.
 
 ## 2. Cards
@@ -38,17 +39,17 @@ Choose the note type for each note:
 
 ## 3. File
 
-Decks live in `.tutor/` with the topics (see `${CLAUDE_PLUGIN_ROOT}/references/workspace.md`):
-
-- A deck for a topic is `.tutor/<topic>.anki.txt`, next to the topic's files, for example `.tutor/french/passe-compose.anki.txt`.
-- A deck for anything else is `.tutor/<deck-slug>.anki.txt`.
-- Use another path only if the user gives one.
+- In Claude Code, write the deck to the current folder, or to the path the user gives.
+- In a chat, give the deck as a file to download, or in a code block if you cannot make files.
+- The name of a deck for a subject is the subject, for example `french.anki.txt`. A deck for one section adds it: `french-passe-compose.anki.txt`.
+  Any other deck gets a short slug.
+- If the user has a deck for this subject already, ask for that file and update it.
 
 GUIDs are stable:
 
-- A note made from a claim has the GUID `<topic>-C<n>`, with `/` in the topic replaced by `-`, for example `french-passe-compose-C2`.
-  A second note for the same claim adds a suffix: `french-passe-compose-C2-b`.
-- A note made from a glossary term has the GUID `<topic>-term-<term-slug>`.
+- A note made from a claim has the GUID `<subject>-C<n>`, for example `french-C2`, in every deck.
+  A second note for the same claim adds a suffix: `french-C2-b`.
+- A note made from a glossary term has the GUID `<subject>-term-<term-slug>`.
 - Other notes get a short slug: the deck prefix plus a word from the front.
 
 If the file exists, update it: keep the GUID of each note that stays, and add notes for new claims and terms.
@@ -68,7 +69,7 @@ fr-verb-pres-1	Cloze	Demain, je {{c1::vais::aller}} au marché.	futur proche	fre
 - One note per line. 
   Columns after GUID and note type are the fields in order, then tags. 
   Leave a field empty when the note type has fewer fields.
-- A GUID is a short, stable slug: deck prefix plus a word from the front. 
+- A GUID is a short, stable slug. 
   It must be unique in the file.
 - Fields are HTML. 
   Escape `&`, `<`, `>` in text. 

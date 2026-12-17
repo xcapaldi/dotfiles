@@ -1,9 +1,9 @@
 ---
 name: start
-description: Start the tutor. Reads what the user has learned in this folder and the request, then starts the right tutor activity.
+description: Start the tutor. Reads the request and any pasted tutor block, then starts the right tutor activity.
 disable-model-invocation: true
-argument-hint: "[what you want, optional]"
-allowed-tools: AskUserQuestion Bash(git status *) Bash(git log *) Bash(git branch *) Bash(git rev-parse *) Bash(git check-ignore *) Bash(gh pr view *)
+argument-hint: "[what you want, or a tutor block, optional]"
+allowed-tools: AskUserQuestion Bash(git status *) Bash(git log *) Bash(git branch *) Bash(git rev-parse *) Bash(gh pr view *)
 ---
 
 # Tutor
@@ -13,42 +13,21 @@ Request from the user (can be empty): $ARGUMENTS
 You route the user to one tutor activity. 
 You do not teach here.
 
+The learner's progress is in the blocks they paste (see `${CLAUDE_PLUGIN_ROOT}/references/block.md`).
+Nothing is stored between sessions.
+
 ## 1. Read the context
 
-1. Glob `${CLAUDE_PROJECT_DIR}/.tutor/**/*.json` to list the topics. 
-   Read each knowledge graph and count:
-   - `learned` claims whose last check is from an earlier day: due for practice
-   - gaps
-   - for each deck of the topic (`<topic>.anki.txt`, `<topic>.drill.org`): the `learned` and `held` claims that have no card yet
-   (See `${CLAUDE_PLUGIN_ROOT}/references/workspace.md` for the status rules and the decks.)
-2. If the folder is a git repo: note the current branch, whether there are uncommitted changes, and whether the branch has an open PR (`gh pr view`).
+1. Read the blocks in the conversation, if there are any.
+   Count the claims that are due for practice and the gaps.
+2. If you are in a git repo: note the current branch, whether there are uncommitted changes, and whether the branch has an open PR (`gh pr view`).
 
-## 2. Git
-
-Skip this step if the folder is not a git repo (`git rev-parse --is-inside-work-tree` fails), or if `.tutor/` already exists: the user made their choice when it was created.
-
-Run `git check-ignore -q .tutor/x.md` (a path inside the folder, so a `.tutor/` pattern matches even before the folder exists). 
-If it succeeds, `.tutor/` is already ignored: go on.
-
-Else tell the user, in 2–3 lines: the tutor keeps what they learn in this folder, in `.tutor/` (goals, knowledge graphs of what they know, sources). 
-It is personal working data, so it should usually stay out of the repo. 
-Then ask with `AskUserQuestion`:
-
-- **Add to `.gitignore`** (recommended): appends `.tutor/` to the repo's `.gitignore`. 
-  This change is visible to everyone who uses the repo.
-- **Ignore only on this machine**: appends `.tutor/` to `.git/info/exclude`.
-  Nobody else sees the change.
-- **Leave it**: git shows the files as untracked, and the user can commit them.
-
-Make the change they chose with Edit or Write (create the file if it does not exist). 
-Do not commit it. 
-You ask only once: after this, `.tutor/` exists.
-
-## 3. Choose the activity
+## 2. Choose the activity
 
 | Activity | Skill | Choose it when |
 |---|---|---|
-| Learn | `tutor:learn` | The user wants to understand or learn something, or to continue a topic. |
+| Explore | `tutor:explore` | The user wants to learn something new, small or big, or to change the plan of a block. |
+| Learn | `tutor:learn` | The user wants to continue, or pasted a block. |
 | Practice | `tutor:practice` | The user wants to practice or be quizzed, or claims are due for practice. |
 | Build | `tutor:build` | The user wants to build something themselves and learn while they build. |
 | Review | `tutor:review` | The user wants to learn to review a PR or a diff. |
@@ -57,28 +36,29 @@ You ask only once: after this, `.tutor/` exists.
 
 **With a request:** pick the activity that the request asks for. 
 If two fit, ask in one question. 
-A request like "teach me X" is Learn. "Teach me while I build X" is Build.
+"Teach me X" is Explore, or Learn if there is a block for X.
+"Teach me while I build X" is Build.
+Build and Review need Claude Code: say so if you are in a chat.
 
-**Without a request:** offer the 2–4 best options with `AskUserQuestion`, the best one first and marked as recommended:
+**With a block and no other request:**
 
-1. Claims due for practice: offer Practice first. 
-   Spaced recall is what makes learning last.
-2. Topics in progress: offer to continue the most recent one (Learn).
-   If its `stage` is `placement`, say that the placement quiz is not finished.
-3. An open PR on this branch: offer Review of it.
-4. Uncommitted changes or a fresh project: offer Build.
-   If a topic has `held` goals and a `project:` line in Notes, you can offer that project as Build.
-5. No workspace yet: offer Learn. 
-   In a repo, Learn offers the repo, its languages, or its techniques.
-6. A topic with a deck: remind the user to review it in Anki or org-drill.
-   If claims have no card yet, offer to update the deck, with the number of new cards.
-7. A topic with no deck and many facts to memorize, such as vocabulary: offer to create one.
+- claims due: offer Practice first, then Learn.
+  Spaced recall is what makes learning last.
+- nothing due: Learn
 
-Each option says in one line why you suggest it, for example "6 claims from Raft elections are due for practice".
+**With nothing:** offer these with `AskUserQuestion`, the ones that fit, the best one first and marked as recommended:
 
-## 4. Start it
+1. Continue: ask them to paste its last block.
+2. Learn something new: Explore.
+   In a repo, it offers the repo, its languages, or its techniques.
+3. An open PR on this branch: Review of it.
+4. Uncommitted changes or a fresh project: Build.
+
+Each option says in one line why you suggest it.
+
+## 3. Start it
 
 Invoke the chosen skill with the Skill tool. 
-Pass the request, or the topic or PR you chose, as its arguments. 
+Pass the request, or the PR you chose, as its arguments. 
 Then follow that skill's instructions. 
 Do not repeat to the user what you are doing.

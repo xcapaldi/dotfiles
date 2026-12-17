@@ -20,8 +20,9 @@ If it is only a topic, choose the content yourself and verify facts you are not 
 If the scope or the size is not clear, ask one short question. 
 Else choose: about 20–40 cards for a topic, fewer for a small text.
 
-If the deck is for a tutor topic, the material is that topic: read `.tutor/<topic>.md` and `.tutor/<topic>.json`.
-Make cards for claims that are `learned` or `held`, and for glossary terms.
+If the deck is for a subject learned with the tutor, the material is its block (see `${CLAUDE_PLUGIN_ROOT}/references/block.md`).
+Make cards for claims at level 1 or higher, and for glossary terms.
+If the user names a section, use only that one.
 Do not make cards for gaps or for claims not yet taught.
 
 ## 2. Cards
@@ -74,15 +75,15 @@ Use them only when a card has several clozes and must hide one at a time.
 
 ## 3. File
 
-Decks live in `.tutor/` with the topics (see `${CLAUDE_PLUGIN_ROOT}/references/workspace.md`):
-
-- A deck for a topic is `.tutor/<topic>.drill.org`, next to the topic's files, for example `.tutor/french/passe-compose.drill.org`.
-- A deck for anything else is `.tutor/<deck-slug>.drill.org`.
-- Use another path only if the user gives one.
+- In Claude Code, write the deck to the current folder, or to the path the user gives.
+- In a chat, give the deck as a file to download, or in a code block if you cannot make files.
+- The name of a deck for a subject is the subject, for example `french.drill.org`. A deck for one section adds it: `french-passe-compose.drill.org`.
+  Any other deck gets a short slug.
+- If the user has a deck for this subject already, ask for that file and update it.
 
 Start a new file with `#+TITLE: <deck name>` and `#+STARTUP: overview`.
 
-Give each card made from a claim the property `:CLAIM: <topic>:C<n>`, for example `:CLAIM: french/passe-compose:C2`.
+Give each card made from a claim the property `:CLAIM: <subject>:C<n>`, for example `:CLAIM: french:C2`.
 A card made from a glossary term gets `:TERM: <term>`.
 These properties show which claims and terms already have cards.
 

@@ -14,8 +14,19 @@ You return a knowledge graph of claims, their dependencies, and their sources.
 
 The tutor gives you:
 
+- the depth: `map` or `section`
+  - `map`: the coarse shape of a whole subject, to divide it into sections.
+    Up to about 60 claims, each one a main idea, fewer for a small subject.
+    For each part that could be a section, give one thing that the learner can do at the end.
+    Show which claims need which, because the tutor cuts where the fewest routes cross.
+    One source for each main part is enough.
+    Leave out TERMS and MISCONCEPTIONS.
+  - `section`: everything that one section needs.
+    5–12 claims, each with an exact source.
+    Make the coarse claims you get more exact.
+    Say which coarse claim each one comes from: `| was: C3`.
 - the goal or milestone, and whether it is a concept or a skill
-- what the learner already holds (claims from the graph), if any
+- what the learner already knows (claims, as text), if any
 - sources from the learner, if any: a repo, a book or file, a website, a list of resources
 
 ## Sources
@@ -56,7 +67,7 @@ F1. <claim> | ref: S1 <location>
 
 CLAIMS
 C1. <claim> | from: F1, F2 | ref: S2 <location>
-C2. <claim> | from: C1, held:"<text of a held claim>" | ref: <link with location>
+C2. <claim> | from: C1, known:"<text of a known claim>" | ref: <link with location>
 GOAL <- C2, C3
 
 MISCONCEPTIONS
@@ -79,11 +90,10 @@ Rules for the knowledge graph:
 
 - Each claim is one short statement that makes sense without context.
 - `from` lists the claims that **together** imply this claim. 
-  Use `held:"<text>"` for a claim the learner already holds.
+  Use `known:"<text>"` for a claim the learner already knows.
 - Foundations do not follow from other claims. 
   Choose ones that are simple and true without exceptions.
-- Cover only the path to the goal. 
-  5–20 claims. 
+- Cover only the path to the goal, with the number of claims for the depth.
   Coarse is fine: the tutor splits a claim later if the learner needs it.
 - For a skill goal, the claims are the ideas inside the skill (rules, patterns).
   Under NOTES, list the sub-skills that need practice volume.

@@ -3,23 +3,26 @@
 An experiment in using AI to *learn* rather than just *do*.
 This was inspired by Matt Pocock's [teach](https://github.com/mattpocock/skills/blob/main/skills/productivity/teach/SKILL.md) skill, Eero Alvar's [learnharness](https://github.com/amosblomqvist/learnharness) and Jane Street's [socratic-tutor](https://github.com/janestreet/agent_skills/blob/master/socratic-tutor/SKILL.md) skill.
 `learnharness` is the most sophisticated by far.
-This plugin aims to bridge the gap between the skill-based approaches and `learnharness` and it tailored toward use with Claude Code.
+This plugin aims to bridge the gap between the skill-based approaches and `learnharness`.
+It is designed to work the same in a Claude chat and in Claude Code: what you know is a block of text that you carry from one conversation to the next.
 Matt Pocock's `teach` is similar but our implementations and goals slightly differ.
 
-You use two commands:
+You use three commands:
 
 | Command | Use it when |
 |---|---|
-| `/tutor:start [what you want]` | Anything to do with learning. Claude reads what you have learned in this folder and your request, then starts the right activity. With no request, it suggests the best next step: practice that is due, the topic in progress, a review of the open PR on your branch, or something new. |
-| `/tutor:review <PR> [--show]` | You want to learn to review code. You review the PR first. Then Claude reviews it and explains each finding you missed: the failure, the signal in the diff, the technique that finds it. |
+| `/tutor:start [what you want]` | Anything to do with learning. Claude reads your request and any block you paste, then starts the right activity. With neither, it suggests a next step. |
+| `/tutor:stop` | You want to end the session. Claude prints the block to continue from. Saying "stop" does the same. |
+| `/tutor:review <PR>` | You want to learn to review code. Claude Code only. You review the PR first. Then Claude reviews it and explains each finding you missed: the failure, the signal in the diff, the technique that finds it. |
 
 `start` hands off to these internal skills. They do not appear in the `/` menu:
 
 | Skill | What it does |
 |---|---|
-| `learn` | Agrees on a goal with you, maps the path to it, finds where you stand, and teaches one reasoning step at a time. A subject that is too big becomes an area with sub-topics. |
-| `practice` | 5–8 problems that make you recall and apply what you learned, without a prompt. |
-| `build` | You build something yourself. Claude plans the steps, teaches, reviews your diff, and gives hints. It does not write your code. |
+| `explore` | Agrees on a goal with you, maps the subject, asks a few questions to find the parts you know, and divides the rest into sections. |
+| `learn` | Opens one section at a time: researches it, finds where you stand in it, and teaches one reasoning step at a time until you stop. |
+| `practice` | Problems that make you recall and apply what you learned, without a prompt. Claims that are due come first. |
+| `build` | Claude Code only. You build something yourself. Claude plans the steps, teaches, reviews your diff, and gives hints. It does not write your code. |
 | `anki` | Writes a file you import into Anki with **File → Import**. |
 | `org-drill` | Writes an org file for `M-x org-drill`. |
 
@@ -35,12 +38,14 @@ Claude looks at the code and offers: how the service is built, the languages it 
 **A topic.** 
 `/tutor:start how A* finds shortest paths`. 
 Claude asks why you want it, maps the path to it, checks what you know, and teaches from there. 
-Next week, `/tutor:start` suggests practice: it asks you to recall it, and mixes in older topics.
+Next week, paste the block: Claude sees what is due and offers practice.
 
 **A whole subject.** 
 `/tutor:start French`. 
-Claude explains that this is too big for one knowledge graph and makes it an area with 3–8 sub-topics, for example from the CEFR A2 "can-do" statements. 
-Each sub-topic has its own knowledge graph. 
+Claude maps the subject and divides it into sections, for example from the CEFR A2 "can-do" statements.
+A short survey finds the sections you can skip.
+Then it opens the first one.
+All sections are in one block, so there is one thing to carry, and practice mixes what you learned in all of them. 
 Vocabulary and fluency need volume, so Claude points you to `practice`, decks, and communities.
 
 **With your own sources.** 
@@ -51,67 +56,58 @@ Each claim links to the page or the lines it came from.
 
 **Learn by building.** 
 `/tutor:start teach me while I build a Gleam HTTP server`. 
-Claude looks for what you know about Gleam and HTTP in the workspace.
-It says little about what you hold and teaches what you do not, before you need it.
+Paste your blocks for Gleam and HTTP, if you have them.
+It says little about what you know and teaches what you do not, before you need it.
 
-## The workspace
+## One block, many sections
 
-The workspace is `.tutor/` in the folder where you start Claude Code. 
-Start it in a new folder to learn a subject, in a repo to learn about that repo, or in your home folder for anything else (`~/.tutor/`).
+A big subject has too many claims to research, show, and keep exact at the same time.
+So the block has sections, and they have different amounts of detail:
 
-Each topic is two files with the same name: `.tutor/a-star.md` and `.tutor/a-star.json`.
-The `.md` holds the goal, the glossary, the resources, and notes for that topic.
-The `.json` holds its knowledge graph, so tools such as `jq` and JSON Schema validators can check it directly.
-A subject too big for one topic becomes a folder: `.tutor/french/french.md` for what the sub-topics share, and two files per sub-topic.
+- Sections to come are an outline.
+  Their research waits until you open them, because then it can use what you know.
+- The open section has everything: sources, checks, and common mistakes.
+- Finished sections keep each claim with its level and review date, and drop the rest.
 
-Workspaces do not share data. What you learned in one folder is not visible in
-another.
-This is fundamentally different from the `learnharness` approach.
+The cuts follow the graph: a section ends where the fewest routes cross, so it depends on little outside itself.
+A survey comes before the plan, with 1–2 questions for each section, so you do not study what you can show you know.
+
+You can stay in one conversation or paste the block into a new one at any time.
+A new one after each section gives Claude a clean context, without the research and the lessons of the last one.
+
+`progress.md` defines the maps that show where you are.
+The bars show levels and no percentage, because "100% passed" on the first day would look like mastery.
+
+## The block
+
+`block.md`, next to this file, defines the block: the goal, the knowledge graph, the glossary, the resources, and notes for one subject.
+It is the only record.
+There is no folder, no database, and no account of what you know outside the text you keep.
+So it works anywhere Claude does, and you can read all of it.
+
+The idea of a state that you paste into a new session comes from Jane Street's `socratic-tutor`.
+The dates, routes, and sources are added here: without them, a pasted state cannot say what is due or what you are ready to learn.
 
 ## The knowledge graph
 
-A topic's `.json` file is a directed hypergraph in [JSON Graph Format](http://jsongraphformat.info/) (JGF) v2.1.
-`knowledge-graph.schema.json`, next to this file, is a stricter profile of JGF, so every file that is valid there is also valid JGF.
-After every Write or Edit of a `.tutor/**/*.json` file, a plugin hook (`hooks/validate_graph.py`) checks it: that it parses, that it matches that schema, and that every route names existing claims.
-On failure it sends the errors back to Claude to fix.
-The hook is a Python script with only the standard library, run with `uv run --script`, so it works on macOS, Linux, and Windows.
+The claims of a block are a directed hypergraph.
 
-```json
-{
-  "graph": {
-    "id": "probability",
-    "directed": true,
-    "type": "tutor-knowledge-graph",
-    "nodes": {
-      "C3": {
-        "label": "P(A) P(B given A) = P(B) P(A given B)",
-        "metadata": {
-          "checks": [{ "date": "2026-12-02", "ok": false, "note": "thinks P(A given B) = P(B given A)" }]
-        }
-      },
-      "C4": {
-        "label": "P(A and B) = P(A) P(B given A)",
-        "metadata": {
-          "foundation": true,
-          "checks": [
-            { "date": "2026-12-02", "ok": true, "taught": true },
-            { "date": "2026-12-06", "ok": true }
-          ]
-        }
-      },
-      "C5": { "label": "P(A and B) = P(B and A)", "metadata": { "foundation": true } }
-    },
-    "hyperedges": [
-      { "source": ["C4", "C5"], "target": ["C3"], "relation": "needs" }
-    ]
-  }
-}
+```text
+C3 P(A) P(B given A) = P(B) P(A given B)
+  needs C4 + C5
+  no 2026-12-02 "thinks P(A given B) = P(B given A)"
+  level 0
+C4 [base] P(A and B) = P(A) P(B given A)
+  ok 2026-12-02 taught
+  ok 2026-12-06
+  level 2, review 2026-12-09
+C5 [base] P(A and B) = P(B and A)
 ```
 
 **Claims** are the nodes. 
-A claim's `label` is one short statement that makes sense alone. 
-`metadata.goal` marks the claims that are the "success looks like" items of the goal section. 
-`metadata.source` links to the exact place it came from.
+A claim is one short statement that makes sense alone.
+`[goal:…]` marks the claims that are the success items of the goal.
+`source` links to the exact place it came from.
 
 *Background.* 
 Knowledge Space Theory (Doignon & Falmagne) models a subject as a set of *items*. 
@@ -120,9 +116,9 @@ The overlay model (Carr & Goldstein) says the same: your knowledge is marked on 
 A statement, not a topic, is the unit: "Bayes" is too coarse to show which part you lack. 
 A statement can be checked, can be a premise of another, and means the same in every session.
 
-**Routes** are the hyperedges. 
-A route with `source: [C4, C5]` and `target: [C3]` means you need **all** of those claims to get this one (AND). 
-A claim can be the target of more than one route. 
+**Routes** are the hyperedges.
+`needs C4 + C5` means you need **all** of those claims to get this one (AND).
+A claim can have more than one `needs` line. 
 Each route is an alternative, and **one** route is enough (OR).
 
 *Background.* 
@@ -130,36 +126,42 @@ Gagné's learning hierarchies (1962): a higher skill rests on lower ones that yo
 Knowledge Space Theory adds *surmise systems*: an item can have several alternative sets of prerequisites, and any one set is enough. 
 A route is one such set. Separate links per premise could not say "together", which is why the graph uses hyperedges and not plain edges.
 
-**Checks** are the evidence, in `metadata.checks`: one entry per check, with the date, ok or not, and a short note.
+**Checks** are the evidence: one line per check, with the date, ok or not, and a short note.
 
 *Background.* 
 Knowledge tracing (Corbett & Anderson, 1995) infers what you know from evidence, one observation at a time. 
 The note records the misconception, because conceptual change starts when the specific wrong idea is clear (Posner et al., 1982). 
 `learn` makes wrong options from it, and `build` watches for it in your code.
 
-### Status
+### Level
 
-| Status | Meaning |
-|---|---|
-| unchecked | in the knowledge graph, not checked yet |
-| gap | the last check failed |
-| learned | passed, but only in the session that taught it, or only self-reported |
-| held | passed again on a later day |
+Each claim has one level, from 0 to 5.
 
-`learned` is fluency: you could do it right after the lesson, which can feel like mastery but often fades. 
-`held` is storage: it came back after time. Only practice on a later day turns `learned` into `held`.
+| Level | Meaning | Next review |
+|---|---|---|
+| 0 | the last check failed | after a lesson |
+| 1 | passed in a lesson or a quiz | 1 day later |
+| 2 | recalled one time after a delay | 3 days later |
+| 3 | recalled two times | 7 days later |
+| 4 | recalled three times: the target | 21 days later |
+| 5 | recalled four times or more | 60 days later |
 
-A claim is **ready to teach** when it is not learned or held, and it is a foundation or has a route where every claim is learned or held. 
+A lesson can only give level 1.
+You could do it right after the lesson, which can feel like mastery but often fades.
+Each level above that needs a recall after a longer wait, so the level is a measure of how well the knowledge lasts.
+
+A claim is **ready to teach** when it is below level 1, and it is a foundation or has a route where every claim is at level 1 or higher.
 Knowledge Space Theory calls this the *outer fringe*: what you can learn now.
 
 ### How the skills use it
 
-- `learn` writes the goal, the knowledge graph, the resources, and the glossary, and adds checks as it teaches.
-- `practice` adds checks only. It takes `learned` claims first, then gaps, then `held` claims checked longest ago.
-- `build` reads the knowledge graphs of the workspace to decide how much to help, and adds checks only to claims that exist.
-- `review` keeps review techniques in a `code-review` topic.
-- `anki` and `org-drill` write decks next to a topic's files (`<topic>.anki.txt`, `<topic>.drill.org`), with one card per `learned` or `held` claim.
-  Each card carries its claim's ID, so `start` and `learn` can see which claims have no card yet, remind you to review a deck, and offer to update it.
+- `explore` writes the goals and the coarse claims of every section.
+- `learn` completes the knowledge graph of the open section, the resources, and the glossary, and adds checks as it teaches.
+- `practice` adds checks only. It takes the claims that are due first, by their review dates, and asks for answers in your own words.
+- `build` reads the blocks you paste to decide how much to help, and adds checks only to claims that exist.
+- `review` keeps review techniques in a `code-review` block.
+- `anki` and `org-drill` write decks with one card per claim at level 1 or higher.
+  Each card carries its claim's ID, so an update can see which claims have no card yet.
   Anki and org-drill keep their own review schedules; nothing comes back into the knowledge graph.
 
 ## Why it works this way
@@ -169,14 +171,14 @@ It does not claim to be a validated model.
 
 **What you already know comes first.** 
 "The most important single factor influencing learning is what the learner already knows" (Ausubel, 1968). 
-So each session starts by finding where you stand, and skips what you hold.
+So each section starts by finding where you stand, and skips what you know.
 
 **The knowledge graph is a model of you, not of the subject.** 
 In tutoring systems this is an *overlay* student model: your knowledge is marked on top of a map of the domain (Carr & Goldstein, 1977). 
-The knowledge graph covers only the path to the goals of one topic, not the whole subject.
+The knowledge graph covers only the path to your goals, not the whole subject.
 
 **A goal grounds every choice.** 
-Each topic starts with why you want it, what success looks like, and what is out of scope. 
+Each subject starts with why you want it, what success looks like, and what is out of scope. 
 This, the glossary, the resources with "use for" notes, and the split between knowledge, skills, and wisdom (communities) come from Pocock's `teach` skill.
 
 **Prerequisites with AND and OR.** 
@@ -186,12 +188,14 @@ That is the route model: claims inside a route are AND, and routes to the same c
 "Ready to teach" is close to what the theory calls the *outer fringe*: what you are ready to learn now. 
 Gagné's learning hierarchies (1962) are an earlier form of the same idea.
 
-**Do not build on what is not held.** 
+**Do not build on a gap.** 
 Mastery learning (Bloom, 1968) moves on only when the current step is secure. 
 `learn` repairs a gap before it continues. 
-One-to-one tutoring with this approach showed very large gains over classroom teaching (Bloom, 1984).
+Bloom (1984) reported very large gains for one-to-one tutoring with this approach.
+A later review found smaller but still useful gains, about 0.8 standard deviations for human tutors (VanLehn, 2011).
+These studies were not about tutors like this one.
 
-**Status is simple on purpose.** 
+**The level is simple on purpose.** 
 Bayesian Knowledge Tracing (Corbett & Anderson, 1995) estimates the probability that you know each skill. 
 Here the check log decides, and old results are checked again. 
 This is less precise but easy to read and to fix by hand.
@@ -199,8 +203,9 @@ This is less precise but easy to read and to fix by hand.
 **Fluency is not storage.** 
 Bjork & Bjork (1992) separate *retrieval strength*, how easy something is to recall now, from *storage strength*, how well it is learned. 
 Right after a lesson, retrieval is easy, and that feels like mastery.
-So a pass in the teaching session only counts as `learned`. 
-A pass on a later day counts as `held`.
+So a pass in the teaching session gives only level 1.
+Each recall after a delay is more evidence of storage, and raises the level by one.
+Repeated recall, not one success, is what makes learning last (Karpicke & Roediger, 2008).
 
 **Checks test understanding.** 
 Wrong options come from real misconceptions, as in concept inventories such as the Force Concept Inventory (Hestenes, Wells & Swackhamer, 1992). 
@@ -208,12 +213,14 @@ Notes record the misconception, because conceptual change starts when the wrong 
 The finish step asks you to explain in your own words, because self-explanation improves understanding (Chi et al., 1989).
 
 **Practice is retrieval, spaced and mixed.** 
-Recall from memory improves retention more than reading again (Roediger & Karpicke, 2006). 
+Recall from memory improves retention more than reading again (Roediger & Karpicke, 2006).
+So `practice` asks open questions: choosing from options is partly recognition. 
 Spacing reviews over time helps more than massing them (Cepeda et al., 2006). 
 Mixing topics helps you choose the right method (Rohrer & Taylor, 2007).
 These are *desirable difficulties* (Bjork, 1994): they feel harder and work better.
 Teaching does the opposite on purpose: while you learn something new, difficulty uses up working memory, so `learn` keeps each step easy. 
-The workspace does only rough spacing. 
+Each claim has a review date, and the gap grows with each pass that is on time: 1, 3, 7, 21, then 60 days.
+Growing gaps are common practice, but these numbers are a simple choice, not a result from research. 
 Anki and org-drill do it properly for facts.
 
 **Hints are the smallest that help.** 
@@ -246,20 +253,25 @@ Language milestones use the CEFR "can-do" statements (Council of Europe, 2001).
 - Doignon, J.-P. & Falmagne, J.-C. (1985). Spaces for the assessment of knowledge. *Int. J. Man-Machine Studies*, 23. And (1999) *Knowledge Spaces.*
 - Gagné, R. M. (1962). The acquisition of knowledge. *Psychological Review*, 69(4).
 - Hestenes, D., Wells, M. & Swackhamer, G. (1992). Force Concept Inventory. *The Physics Teacher*, 30.
+- Karpicke, J. D. & Roediger, H. L. (2008). The critical importance of retrieval for learning. *Science*, 319(5865).
 - Posner, G. J. et al. (1982). Accommodation of a scientific conception. *Science Education*, 66(2).
 - Roediger, H. L. & Karpicke, J. D. (2006). Test-enhanced learning. *Psychological Science*, 17(3).
 - Rohrer, D. & Taylor, K. (2007). The shuffling of mathematics problems improves learning. *Instructional Science*, 35.
+- VanLehn, K. (2011). The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring systems. *Educational Psychologist*, 46(4).
 - Wood, D., Bruner, J. S. & Ross, G. (1976). The role of tutoring in problem solving. *J. Child Psychology and Psychiatry*, 17.
 - Wozniak, P. (1999). *Effective learning: twenty rules of formulating knowledge.* SuperMemo.
 
 ## Limits
 
-- Status comes from the check log. 
-  There is no model of forgetting beyond "check an old `held` again".
-- Nothing enforces the file format. 
-  Claude writes it by hand and can make mistakes. 
-  Claims that say the same thing in other words can end up twice; the workspace format says how to merge them.
-- A knowledge graph is meant for about 30 claims. 
-  Bigger subjects become areas.
-- Anki and org-drill results do not come back into the workspace.
-- Workspaces do not share data, and they stay on one machine.
+- The level comes from the check log. 
+  The review gaps are the same for every claim and every learner.
+- Nothing checks a block except Claude. 
+  Claims that say the same thing in other words can end up twice; `block.md` says how to merge them.
+- A section is meant for about 5–12 claims.
+  Bigger subjects get more sections, and only one is open at a time.
+- You keep the newest block.
+  If you lose it, the progress is lost, unless you still have the conversation.
+  Claude cannot remind you that practice is due until you paste it, so put the next review date in your calendar.
+- Anki and org-drill results do not come back into the block.
+- Conversations do not share data.
+  Only what you paste moves between them.

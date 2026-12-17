@@ -1,9 +1,9 @@
 ---
 name: build
-description: Teach the user while they build something themselves. The user writes the code; Claude guides, reviews, and explains. Use only when the user asks to be taught as they build, not when they want the work done.
+description: Teach the user while they build something themselves. The user writes the code; Claude guides, reviews, and explains. Needs Claude Code. Use only when the user asks to be taught as they build, not when they want the work done.
 user-invocable: false
 argument-hint: "[what you are building]"
-allowed-tools: AskUserQuestion Edit(./.tutor/**)
+allowed-tools: AskUserQuestion
 ---
 
 # Build with a tutor
@@ -27,24 +27,25 @@ A working result that you wrote is a failure.
 
 ## What the user knows
 
-The tutor knowledge graphs tell you how much the user already holds. 
-Read `${CLAUDE_PLUGIN_ROOT}/references/workspace.md` for the location and the formats.
-A build can need ideas from several topics: a `go` topic for Go ideas, a `networking` topic for TCP. Search the knowledge graphs (`.tutor/**/*.json`) of this workspace for the ideas the build needs.
+Tutor blocks tell you how much the user already knows.
+Read `${CLAUDE_PLUGIN_ROOT}/references/block.md` for the format.
+A build can need ideas from several subjects: a `go` block for Go ideas, a `networking` block for TCP.
+If there is no block in the conversation, ask once if they have blocks for subjects that this build uses.
 
 Use them to set how much you help:
 
-| Status of the idea | Your help |
+| Level of the idea | Your help |
 |---|---|
-| `held`, recent | Name the idea at most. Let the user go. |
-| `held` old, or `learned` | Let the user go. Watch for it in the review. |
-| `gap` | Teach it before the step. Read the note: it names the misconception to watch for. Hint sooner. |
+| 4 or 5, not due | Name the idea at most. Let the user go. |
+| 1 to 3, or due | Let the user go. Watch for it in the review. |
+| 0 | Teach it before the step. Read the note: it names the misconception to watch for. Hint sooner. |
 | not in any knowledge graph | Unknown. Ask one quick question, or teach it if the step depends on it. |
 
 Do not add claims. 
-Add checks only, on claims that already exist, in the knowledge graph where the claim is:
+Add checks only, on claims that already exist, in the block where the claim is:
 
-- The user applies an idea correctly in their code without help: `ok: true`.
-- The user misuses an idea and the review shows why: `ok: false`, with a note.
+- The user applies an idea correctly in their code without help: an `ok` check. If the claim is due, its level goes up.
+- The user misuses an idea and the review shows why: a `no` check, with a note.
 - A quick question alone is not enough evidence. Record nothing for it.
 
 It's entirely posible the user has no graph yet.
@@ -89,5 +90,7 @@ When the first version works, ask the user to explain one design choice in their
 End with 2–3 lines: what they built, what went well, and the ideas to study next.
 
 If some of those ideas are gaps, or are in no knowledge graph, offer a lesson on them with `AskUserQuestion`.
-If the user agrees, invoke `tutor:learn` with the idea, or the topic it belongs to, and follow it.
-An idea that is in no topic becomes a new topic or sub-topic there.
+If the user agrees, invoke `tutor:learn` with the idea and its block, and follow it.
+For an idea that is in no block, invoke `tutor:explore` instead.
+
+Last, print each block that got a check.
