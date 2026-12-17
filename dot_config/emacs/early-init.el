@@ -24,4 +24,7 @@
 (set-scroll-bar-mode 'right)
 (scroll-bar-mode -1)
 
+;; start emacs server
+(server-start)
+
 ;;; early-init.el ends here
