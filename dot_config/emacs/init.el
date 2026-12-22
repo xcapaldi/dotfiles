@@ -366,6 +366,16 @@
   :ensure t
   :custom (ghostel-eshell-visual-command-mode 't))
 
+(use-package ghostel-project
+  :bind (:map project-prefix-map
+         ("m" . ghostel-project)
+         ("M" . ghostel-project-list-buffers))
+  :config
+  (add-to-list 'project-switch-commands '(ghostel-project "Ghostel") t)
+  (add-to-list 'project-switch-commands '(ghostel-project-list-buffers "Ghostel buffers") t)
+  ;; Have `project-kill-buffers' (C-x p k) kill the project's terminals too
+  (add-to-list 'project-kill-buffer-conditions '(derived-mode . ghostel-mode)))
+
 ;;(use-package go-dlv
 ;;   ;; https://github.com/benma/go-dlv.el
 ;;   ;; GDB doesn't understand Go well. Instead you should use Delve. This package
