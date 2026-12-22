@@ -61,7 +61,7 @@
   ;; other settings
   (set-default-coding-systems 'utf-8) ; UTF8 by default
   (fset 'yes-or-no-p 'y-or-n-p) ; Replace yes/no prompts with y/n
-  (load-theme 'modus-operandi t) ; Use prot's modus themes
+  (load-theme 'modus-operandi-tinted t) ; Use prot's modus themes
 
   ;; open fullscreen by default
   ;; only relevant when using emacs as the window manager
@@ -112,13 +112,6 @@
 ;;;; packages configuration
 
 ;; ace-window
-
-(use-package alabaster-theme
-  ;; https://github.com/uzhne/alabaster-emacs
-  :vc
-  (modus-themes
-   :url "https://github.com/xcapaldi/alabaster-emacs"
-   :branch "remove-reference-to-espresso"))
 
 (use-package anzu
   ;; https://github.com/emacsorphanage/anzu
@@ -248,13 +241,13 @@
 (use-package eink-theme
   ;; Minimal colorscheme
   ;; https://github.com/maio/eink-emacs
-  :ensure t
-  :init (load-theme 'eink t)
-  :config
-  ;; this theme reduces the mode line size
-  (custom-set-faces
-   '(mode-line ((t (:height 1.0))))
-   '(mode-line-inactive ((t (:height 1.0))))))
+  :ensure t)
+  ;; :init (load-theme 'eink t)
+  ;; :config
+  ;; ;; this theme reduces the mode line size
+  ;; (custom-set-faces
+  ;;  '(mode-line ((t (:height 1.0))))
+  ;;  '(mode-line-inactive ((t (:height 1.0))))))
 
 ;; elfeed
 
