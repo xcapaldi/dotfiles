@@ -113,10 +113,13 @@ def repo_paths(rows):
     return paths
 
 
-def reports(rows):
-    """Return a row for each run report in the known repositories and in the current one."""
-    here, found = str(Path.cwd()), {}
-    for root in sorted({*repo_paths(rows).values(), root_of(here)} - {None}):
+def reports(store, rows):
+    """Return a row for each run report in the known repositories, the registered folders and the current directory."""
+    found = {}
+    roots = {*repo_paths(rows).values(), root_of(str(Path.cwd()))} - {None}
+    for folder in store.projects():
+        roots.update(str(path.parent) for path in [folder / ".git", *folder.glob("*/.git")] if path.exists())
+    for root in sorted(filter(store.registered, roots)):
         for path in sorted(Path(root, "runs").glob("*.md")):
             meta = frontmatter(path.read_text(errors="replace"))
             if meta.get("type") != "run-report":
@@ -243,9 +246,9 @@ def cmd_score(store, args):
         if max(p.stat().st_mtime for p in paths) < cutoff:
             continue
         summary, _ = parse(paths)
-        if summary:
+        if summary and store.registered(summary["cwd"]):
             summaries[session_id] = summary
-    summaries.update(reports([*rows.values(), *summaries.values()]))
+    summaries.update(reports(store, [*rows.values(), *summaries.values()]))
     added = updated = 0
     for session_id, summary in summaries.items():
         old = rows.get(session_id)

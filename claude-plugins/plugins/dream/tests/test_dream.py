@@ -204,6 +204,38 @@ class DreamTest(unittest.TestCase):
         self.assertIn("r2.md: `at` must be a time", self.run_script("sessions", "score", "--no-gh"))
         self.assertIn("report:o/one/r1", self.run_script("sessions", "next", "--repo", "one"))
 
+    def test_projects_file_limits_sessions_and_finds_reports(self):
+        games = self.root / "games"
+        games.mkdir()
+        self.report(self.repository("games/unattended"), "r1")
+        self.report(self.repository("work"), "r2")
+        self.session("in", user("hello", cwd=str(games / "unattended")))
+        self.session("out", user("hello", cwd=str(self.root / "work")))
+        self.session("similar", user("hello", cwd=str(self.root / "games-old")))
+        self.session("none", user("hello"))
+        (self.data / "projects.txt").write_text(f"# games\n{games}\n\n")
+        self.assertEqual(set(self.score()), {"in", "report:games/unattended/r1"})
+        (self.data / "projects.txt").write_text("games\n")
+        self.assertIn("must be an absolute path", self.run_script("sessions", "score", "--no-gh", ok=False))
+
+    def test_a_server_needs_registered_projects_and_a_private_repository(self):
+        repo = self.repository("wiki")
+        subprocess.run(["git", "-C", repo, "remote", "set-url", "origin", "git@github.com:o/wiki.git"], check=True)
+        self.data = repo
+        self.assertIn("pushes to a server", self.run_script("wiki", "init", ok=False))
+        (repo / "projects.txt").write_text(f"{self.root / 'games'}\n")
+        gh = self.root / "bin" / "gh"
+        gh.parent.mkdir()
+        self.addCleanup(os.environ.__setitem__, "PATH", os.environ["PATH"])
+        os.environ["PATH"] = f"{gh.parent}{os.pathsep}{os.environ['PATH']}"
+        for private, ok in (("false", False), ("true", True)):
+            gh.write_text(f"#!/bin/sh\necho {private}\n")
+            gh.chmod(0o755)
+            self.run_script("wiki", "init", ok=ok)
+        row = {"session_id": "a", "cwd": str(self.root / "work"), "started_at": "2026-01-01T00:00:00Z"}
+        (repo / "sessions.jsonl").write_text(json.dumps(row) + "\n")
+        self.assertIn("Use a new data directory", self.run_script("wiki", "init", ok=False))
+
     def test_plugin_scope_needs_a_marketplace_and_repositories(self):
         self.ready()
         self.assertIn("scope must be", self.propose("d1", ["s0"], ok=False, scope="plugin:core", repos=["o/a"]))

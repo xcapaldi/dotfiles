@@ -56,6 +56,20 @@ class Store:
         self.proposals_path = root / "proposals.jsonl"
         self.wiki = root / "wiki"
         self.drafts = root / "drafts"
+        self.projects_path = root / "projects.txt"
+
+    def projects(self):
+        """Return the registered folders. An empty list means that dream reads all projects."""
+        lines = self.projects_path.read_text().splitlines() if self.projects_path.exists() else []
+        folders = [Path(line.strip()).expanduser() for line in lines if line.strip() and not line.startswith("#")]
+        for folder in folders:
+            if not folder.is_absolute():
+                fail(f"{self.projects_path}: {folder} must be an absolute path or start with ~")
+        return [folder.resolve() for folder in folders]
+
+    def registered(self, cwd):
+        folders = self.projects()
+        return not folders or bool(cwd) and any(Path(cwd).is_relative_to(folder) for folder in folders)
 
     def sessions(self):
         return {row["session_id"]: row for row in read_jsonl(self.sessions_path)}

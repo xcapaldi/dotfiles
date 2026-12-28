@@ -13,6 +13,10 @@ Type each command exactly, with the quotes, because the permission matches the t
 
 If `$ARGUMENTS` is not empty, it names one repository. Give it as the argument of both skills in steps 1 and 2. Sessions of other repositories then stay in the queue.
 
+`projects.txt` in the data directory lists the folders that dream can read, one on each line. If the file does not exist, dream reads all projects. Only the user changes this file.
+
+If the data directory is in a repository with a remote, run `git pull --ff-only` in it before step 1. After the review, commit all changes in it and push them. If a command fails, tell the user and do not force it.
+
 ## Steps
 
 1. Run the `dream:wiki-maintainer` skill. Each run reads one batch of sessions in a new context and saves its progress. Run it again until no session waits. Do not ask the user between runs. Give one line of progress after each run.
