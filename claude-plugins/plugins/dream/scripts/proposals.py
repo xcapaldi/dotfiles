@@ -48,10 +48,12 @@ def cmd_propose(store, args):
             fail(f"proposal.json: {key} is missing")
     if proposal["kind"] not in KINDS:
         fail(f"kind must be one of {', '.join(KINDS)}")
-    if not re.fullmatch(r"general|organization|repo:\S+", proposal["scope"]):
-        fail("scope must be general, organization or repo:<name>")
+    if not re.fullmatch(r"general|organization|repo:\S+|plugin:[^\s@]+@[^\s@]+", proposal["scope"]):
+        fail("scope must be general, organization, repo:<name> or plugin:<name>@<marketplace>")
     if proposal["scope"] == "organization" and len(proposal.get("repos", [])) < 2:
         fail("an organization proposal needs `repos` with two or more repositories")
+    if proposal["scope"].startswith("plugin:") and not proposal.get("repos"):
+        fail("a plugin proposal needs `repos` with the repositories of its evidence")
     known = {m.get("x-dream-pattern-id") for _, m in store.pages() if m.get("status") != "deprecated"}
     missing = set(proposal["pattern_ids"]) - known
     if missing:

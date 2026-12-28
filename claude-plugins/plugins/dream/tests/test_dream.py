@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPTS = Path(__file__).parent.parent / "scripts"
@@ -17,6 +18,10 @@ x-dream-pattern-id: slow-tests
 ---
 Body
 """
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def user(text, at="2026-01-01T00:00:00Z", **extra):
@@ -151,6 +156,59 @@ class DreamTest(unittest.TestCase):
         self.assertIn("batch: 2 sessions. waiting: 3 sessions, 270 prompts", shown)
         self.assertTrue(shown.startswith("s0"))
         self.assertNotIn("s2 ", shown)
+
+    def repository(self, name):
+        repo = self.root / name
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        subprocess.run(["git", "-C", repo, "remote", "add", "origin", f"git@example.com:o/{name}.git"], check=True)
+        return repo
+
+    def report(self, repo, name, head='type: run-report\nat: "2026-01-02T09:00:00Z"', body="The jump test failed."):
+        path = repo / "runs" / f"{name}.md"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(f"---\n{head}\n---\n{body}\n")
+
+    def test_next_filters_by_repository(self):
+        for name in ("one", "two"):
+            self.session(name, user("hello", cwd=str(self.repository(name))))
+        self.score()
+        for value in ("one", "o/one"):
+            shown = self.run_script("sessions", "next", "--repo", value)
+            self.assertIn("repo=o/one", shown)
+            self.assertIn("waiting: 1 sessions", shown)
+        self.assertIn("waiting: 2 sessions", self.run_script("sessions", "next"))
+        self.assertIn("no session or report", self.run_script("sessions", "next", "--repo", "three", ok=False))
+
+    def test_run_report_is_learned_once_and_is_evidence(self):
+        repo = self.repository("one")
+        self.session("a", user("hello", cwd=str(repo)))
+        self.report(repo, "r1", body="The jump test failed. ghp_" + "a" * 36)
+        self.report(repo, "notes", head="type: note")
+        rows = self.score()
+        self.assertEqual(set(rows), {"a", "report:o/one/r1"})
+        shown = self.run_script("sessions", "show", "report:o/one/r1")
+        self.assertIn("The jump test failed. [REDACTED]", shown)
+        self.run_script("sessions", "learned", "report:o/one/r1", "--corrections", 0)
+        self.score()
+        self.assertNotIn("report:", self.run_script("sessions", "next"))
+        (self.data / "wiki" / "slow-tests.md").write_text(PAGE)
+        self.propose("d1", ["report:o/one/r1"])
+
+    def test_run_report_in_the_current_repository_needs_no_session(self):
+        repo = self.repository("one")
+        self.report(repo, "r1", head=f"type: run-report\nat: {now()}")
+        self.report(repo, "r2", head="type: run-report\nat: yesterday")
+        previous = os.getcwd()
+        self.addCleanup(os.chdir, previous)
+        os.chdir(repo)
+        self.assertIn("r2.md: `at` must be a time", self.run_script("sessions", "score", "--no-gh"))
+        self.assertIn("report:o/one/r1", self.run_script("sessions", "next", "--repo", "one"))
+
+    def test_plugin_scope_needs_a_marketplace_and_repositories(self):
+        self.ready()
+        self.assertIn("scope must be", self.propose("d1", ["s0"], ok=False, scope="plugin:core", repos=["o/a"]))
+        self.assertIn("needs `repos`", self.propose("d2", ["s0"], ok=False, scope="plugin:core@mine"))
+        self.propose("d3", ["s0"], scope="plugin:core@mine", repos=["o/a", "o/b"])
 
     def test_show_hides_secrets(self):
         self.session("a", user("use ghp_" + "a" * 36))
