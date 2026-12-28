@@ -237,11 +237,7 @@ def waiting(store, repo=None):
         if not rows:
             fail(f"no session from repository {repo}")
     recent = datetime.now(timezone.utc) - timedelta(hours=1)
-    rows = [
-        r
-        for r in rows
-        if r["prompts"] > r["learned_prompts"] and parse_time(r["ended_at"]) < recent
-    ]
+    rows = [r for r in rows if r["prompts"] > r["learned_prompts"] and parse_time(r["ended_at"]) < recent]
     return sorted(rows, key=lambda r: r["ended_at"])
 
 
