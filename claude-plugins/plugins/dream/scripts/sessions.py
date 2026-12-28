@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -B
-"""Read Claude Code transcripts and run reports, and keep sessions.jsonl. Only this script knows their formats."""
+"""Read Claude Code transcripts and keep sessions.jsonl. Only this script knows the transcript format."""
 
 import argparse
 import json
@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 
-from store import DATA_OPTION, fail, frontmatter, now, open_store
+from store import DATA_OPTION, fail, now, open_store
 
 PROJECTS = Path(os.environ.get("DREAM_PROJECTS", "~/.claude/projects")).expanduser()
 PR_URL = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/pull/\d+")
@@ -97,52 +97,6 @@ def repo_of(cwd):
         return "/".join(re.split(r"[/:]", url.removesuffix(".git"))[-2:])
     root = run("git", "-C", str(path), "rev-parse", "--show-toplevel")
     return Path(root).name if root else None
-
-
-@lru_cache(maxsize=None)
-def root_of(cwd):
-    return run("git", "-C", cwd, "rev-parse", "--show-toplevel")
-
-
-def repo_paths(rows):
-    """Return the newest local path of each repository."""
-    paths = {}
-    for r in sorted(rows, key=lambda r: r["ended_at"]):
-        if r["cwd"] and root_of(r["cwd"]) and repo_of(r["cwd"]) == r["repo"]:
-            paths[r["repo"]] = root_of(r["cwd"])
-    return paths
-
-
-def reports(store, rows):
-    """Return a row for each run report in the known repositories, the registered folders and the current directory."""
-    found = {}
-    roots = {*repo_paths(rows).values(), root_of(str(Path.cwd()))} - {None}
-    for folder in store.projects():
-        roots.update(str(path.parent) for path in [folder / ".git", *folder.glob("*/.git")] if path.exists())
-    for root in sorted(filter(store.registered, roots)):
-        for path in sorted(Path(root, "runs").glob("*.md")):
-            meta = frontmatter(path.read_text(errors="replace"))
-            if meta.get("type") != "run-report":
-                continue
-            try:
-                at = parse_time(meta.get("at", "")).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            except ValueError:
-                print(f"skipped {path}: `at` must be a time, for example 2026-01-31T09:00:00Z")
-                continue
-            found[f"report:{repo_of(root)}/{path.stem}"] = {
-                "cwd": root,
-                "repo": repo_of(root),
-                "report": str(path),
-                "started_at": at,
-                "ended_at": at,
-                "prompts": 1,
-                "interrupts": 0,
-                "rejections": 0,
-                "skills": {},
-                "commands": [],
-                "prs": [],
-            }
-    return found
 
 
 def parse(paths):
@@ -241,16 +195,13 @@ def pr_state(url):
 def cmd_score(store, args):
     rows = store.sessions()
     cutoff = datetime.now().timestamp() - args.days * 86400
-    summaries = {}
+    added = updated = 0
     for session_id, paths in transcripts().items():
         if max(p.stat().st_mtime for p in paths) < cutoff:
             continue
         summary, _ = parse(paths)
-        if summary and store.registered(summary["cwd"]):
-            summaries[session_id] = summary
-    summaries.update(reports(store, [*rows.values(), *summaries.values()]))
-    added = updated = 0
-    for session_id, summary in summaries.items():
+        if not summary or not store.registered(summary["cwd"]):
+            continue
         old = rows.get(session_id)
         known = {pr["url"]: pr for pr in old["prs"]} if old else {}
         summary["prs"] = [{**known.get(pr["url"], {}), **pr} for pr in summary["prs"]]
@@ -284,12 +235,12 @@ def waiting(store, repo=None):
     if repo:
         rows = [r for r in rows if r["repo"] and repo in (r["repo"], r["repo"].split("/")[-1])]
         if not rows:
-            fail(f"no session or report from repository {repo}")
+            fail(f"no session from repository {repo}")
     recent = datetime.now(timezone.utc) - timedelta(hours=1)
     rows = [
         r
         for r in rows
-        if r["prompts"] > r["learned_prompts"] and (r.get("report") or parse_time(r["ended_at"]) < recent)
+        if r["prompts"] > r["learned_prompts"] and parse_time(r["ended_at"]) < recent
     ]
     return sorted(rows, key=lambda r: r["ended_at"])
 
@@ -315,8 +266,12 @@ def cmd_next(store, args):
 
 
 def cmd_repos(store, args):
-    rows = store.sessions().values()
-    paths, counts = repo_paths(rows), Counter(r["repo"] for r in rows)
+    paths, counts = {}, Counter()
+    for r in sorted(store.sessions().values(), key=lambda r: r["ended_at"]):
+        counts[r["repo"]] += 1
+        root = run("git", "-C", r["cwd"], "rev-parse", "--show-toplevel") if r["cwd"] else None
+        if root and repo_of(r["cwd"]) == r["repo"]:
+            paths[r["repo"]] = root
     for repo, count in counts.most_common():
         if repo:
             print(f"{repo} sessions={count} path={paths.get(repo, 'unknown')}")
@@ -324,12 +279,6 @@ def cmd_repos(store, args):
 
 def cmd_show(store, args):
     row = store.sessions().get(args.session) or fail(f"unknown session {args.session}")
-    if row.get("report"):
-        path = Path(row["report"])
-        if not path.exists():
-            fail("the report no longer exists")
-        print(clip(path.read_text(errors="replace"), PAGE_LIMIT))
-        return
     paths = transcripts().get(args.session) or fail("the transcript no longer exists")
     start = args.start if args.start is not None else row["learned_prompts"] + 1
     size = 0
@@ -366,7 +315,7 @@ def cmd_learned(store, args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    p = sub.add_parser("score", parents=[DATA_OPTION], help="update sessions.jsonl from transcripts and run reports")
+    p = sub.add_parser("score", parents=[DATA_OPTION], help="update sessions.jsonl from the transcripts")
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--no-gh", action="store_true", help="do not check pull requests")
     p.set_defaults(run=cmd_score)
@@ -375,7 +324,7 @@ def main():
     p.set_defaults(run=cmd_next)
     p = sub.add_parser("repos", parents=[DATA_OPTION], help="list repositories and their local paths")
     p.set_defaults(run=cmd_repos)
-    p = sub.add_parser("show", parents=[DATA_OPTION], help="print the prompts of one session, or one run report")
+    p = sub.add_parser("show", parents=[DATA_OPTION], help="print the prompts of one session")
     p.add_argument("session")
     p.add_argument("--start", type=int, help="first prompt number")
     p.set_defaults(run=cmd_show)

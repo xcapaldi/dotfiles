@@ -27,17 +27,6 @@ def read_jsonl(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def frontmatter(text):
-    """Read only the top-level scalar keys, so that the script does not need a YAML package."""
-    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
-    meta = {}
-    for line in match.group(1).splitlines() if match else []:
-        key, sep, value = line.partition(":")
-        if sep and not line[0].isspace():
-            meta[key] = value.strip().strip("\"'")
-    return meta
-
-
 def write_atomic(path, text):
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
     with os.fdopen(fd, "w") as f:
@@ -81,11 +70,18 @@ class Store:
         return read_jsonl(self.proposals_path)
 
     def pages(self):
+        """Read only the top-level scalar keys, so that the script does not need a YAML package."""
         pages = []
         for path in sorted(self.wiki.rglob("*.md")):
             if path.name in ("index.md", "log.md"):
                 continue
-            pages.append((path.relative_to(self.wiki), frontmatter(path.read_text())))
+            match = re.match(r"---\n(.*?)\n---\n", path.read_text(), re.S)
+            meta = {}
+            for line in match.group(1).splitlines() if match else []:
+                key, sep, value = line.partition(":")
+                if sep and not line[0].isspace():
+                    meta[key] = value.strip().strip("\"'")
+            pages.append((path.relative_to(self.wiki), meta))
         return pages
 
 

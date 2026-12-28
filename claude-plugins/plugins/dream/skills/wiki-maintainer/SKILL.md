@@ -52,21 +52,6 @@ After the last session:
 9. Run `uv run --with pyyaml python "${CLAUDE_PLUGIN_ROOT}/scripts/vendor/okf_validate.py" "DATA/wiki"`. Correct each error.
 10. Add an entry to `log.md`. See [Log](#log).
 
-## Run reports
-
-A session that a script starts has no corrections from the user, so `sessions.py` skips it. The agent can write a report instead. `score` finds each `runs/*.md` file with this frontmatter, in the repositories it knows and in the current directory:
-
-```markdown
----
-type: run-report
-at: "2026-01-31T09:00:00Z"
----
-```
-
-A report is one row in `next`, and its id starts with `report:`. Use the same steps as for a session, with `--corrections 0`.
-Record the failed checks, the review findings, the retries and their causes. Do not record a claim that something works.
-In the page, use `resource: "<report id>"` and `r-<file name>` for the source id. A report counts as one session.
-
 ## What to record
 
 Record what can occur again:
