@@ -9,7 +9,7 @@
     "data_dir": {
       "type": "directory",
       "title": "Data directory",
-      "description": "Holds the wiki, session scores, drafts and decisions. It contains excerpts from your sessions, so use a private location, for example a synced drive. Do not use a repository that you push to a server.",
+      "description": "Holds the wiki, session scores, drafts and decisions. It contains excerpts from your sessions, so use a private location, for example a synced drive. A repository that you push to a server must be private, and projects.txt in it must list the folders that dream can read.",
       "required": true
     }
   }

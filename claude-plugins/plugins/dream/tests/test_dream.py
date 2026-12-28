@@ -152,6 +152,58 @@ class DreamTest(unittest.TestCase):
         self.assertTrue(shown.startswith("s0"))
         self.assertNotIn("s2 ", shown)
 
+    def repository(self, name):
+        repo = self.root / name
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        subprocess.run(["git", "-C", repo, "remote", "add", "origin", f"git@example.com:o/{name}.git"], check=True)
+        return repo
+
+    def test_next_filters_by_repository(self):
+        for name in ("one", "two"):
+            self.session(name, user("hello", cwd=str(self.repository(name))))
+        self.score()
+        for value in ("one", "o/one"):
+            shown = self.run_script("sessions", "next", "--repo", value)
+            self.assertIn("repo=o/one", shown)
+            self.assertIn("waiting: 1 sessions", shown)
+        self.assertIn("waiting: 2 sessions", self.run_script("sessions", "next"))
+        self.assertIn("no session from", self.run_script("sessions", "next", "--repo", "three", ok=False))
+
+    def test_projects_file_limits_sessions(self):
+        games = self.root / "games"
+        self.session("in", user("hello", cwd=str(games / "golf")))
+        self.session("out", user("hello", cwd=str(self.root / "work")))
+        self.session("similar", user("hello", cwd=str(self.root / "games-old")))
+        self.session("none", user("hello"))
+        (self.data / "projects.txt").write_text(f"# games\n{games}\n\n")
+        self.assertEqual(set(self.score()), {"in"})
+        (self.data / "projects.txt").write_text("games\n")
+        self.assertIn("must be an absolute path", self.run_script("sessions", "score", "--no-gh", ok=False))
+
+    def test_a_server_needs_registered_projects_and_a_private_repository(self):
+        repo = self.repository("wiki")
+        subprocess.run(["git", "-C", repo, "remote", "set-url", "origin", "git@github.com:o/wiki.git"], check=True)
+        self.data = repo
+        self.assertIn("pushes to a server", self.run_script("wiki", "init", ok=False))
+        (repo / "projects.txt").write_text(f"{self.root / 'games'}\n")
+        gh = self.root / "bin" / "gh"
+        gh.parent.mkdir()
+        self.addCleanup(os.environ.__setitem__, "PATH", os.environ["PATH"])
+        os.environ["PATH"] = f"{gh.parent}{os.pathsep}{os.environ['PATH']}"
+        for private, ok in (("false", False), ("true", True)):
+            gh.write_text(f"#!/bin/sh\necho {private}\n")
+            gh.chmod(0o755)
+            self.run_script("wiki", "init", ok=ok)
+        row = {"session_id": "a", "cwd": str(self.root / "work"), "started_at": "2026-01-01T00:00:00Z"}
+        (repo / "sessions.jsonl").write_text(json.dumps(row) + "\n")
+        self.assertIn("Use a new data directory", self.run_script("wiki", "init", ok=False))
+
+    def test_plugin_scope_needs_a_marketplace_and_repositories(self):
+        self.ready()
+        self.assertIn("scope must be", self.propose("d1", ["s0"], ok=False, scope="plugin:core", repos=["o/a"]))
+        self.assertIn("needs `repos`", self.propose("d2", ["s0"], ok=False, scope="plugin:core@mine"))
+        self.propose("d3", ["s0"], scope="plugin:core@mine", repos=["o/a", "o/b"])
+
     def test_show_hides_secrets(self):
         self.session("a", user("use ghp_" + "a" * 36))
         self.score()

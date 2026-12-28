@@ -16,6 +16,30 @@ description: Recurring workflows and mistakes found in Claude Code sessions. Use
 """
 
 
+def is_private(url):
+    match = re.search(r"github\.com[:/]([\w.-]+/[\w.-]+?)(\.git)?$", url)
+    if not match:
+        return False
+    cmd = ["gh", "api", f"repos/{match.group(1)}", "--jq", ".private"]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout.strip() == "true"
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def check_server(store, url):
+    """Permit a server only if no session of another project can go there."""
+    if not store.projects():
+        fail(
+            f"{store.root} is in a repository that pushes to a server. Use a different data directory, "
+            f"or list the folders that dream can read in {store.projects_path}, one on each line."
+        )
+    if any(not store.registered(row["cwd"]) for row in store.sessions().values()):
+        fail(f"{store.sessions_path} has sessions that are not in {store.projects_path}. Use a new data directory.")
+    if not is_private(url):
+        fail(f"cannot confirm with gh that {url} is a private GitHub repository. Use a different data directory.")
+
+
 def cmd_init(store, args):
     if store.root.is_relative_to(Path("~/.claude").expanduser().resolve()):
         fail("Claude Code protects files in ~/.claude from edits. Use a different data directory.")
@@ -26,7 +50,7 @@ def cmd_init(store, args):
     for line in subprocess.run(git, capture_output=True, text=True).stdout.splitlines():
         url = line.split()[1]
         if "://" in url and not url.startswith("file://") or re.match(r"[\w.-]+@[\w.-]+:", url):
-            fail(f"{store.root} is in a repository that pushes to a server. Use a different data directory.")
+            check_server(store, url)
     store.wiki.mkdir(parents=True, exist_ok=True)
     store.drafts.mkdir(exist_ok=True)
     for path, text in (

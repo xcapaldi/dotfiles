@@ -200,7 +200,7 @@ def cmd_score(store, args):
         if max(p.stat().st_mtime for p in paths) < cutoff:
             continue
         summary, _ = parse(paths)
-        if not summary:
+        if not summary or not store.registered(summary["cwd"]):
             continue
         old = rows.get(session_id)
         known = {pr["url"]: pr for pr in old["prs"]} if old else {}
@@ -230,19 +230,20 @@ def cmd_score(store, args):
     print(f"{added} added, {updated} updated, {len(states)} PRs checked, {failed} PR checks failed")
 
 
-def waiting(store):
+def waiting(store, repo=None):
+    rows = store.sessions().values()
+    if repo:
+        rows = [r for r in rows if r["repo"] and repo in (r["repo"], r["repo"].split("/")[-1])]
+        if not rows:
+            fail(f"no session from repository {repo}")
     recent = datetime.now(timezone.utc) - timedelta(hours=1)
-    rows = [
-        r
-        for r in store.sessions().values()
-        if r["prompts"] > r["learned_prompts"] and parse_time(r["ended_at"]) < recent
-    ]
+    rows = [r for r in rows if r["prompts"] > r["learned_prompts"] and parse_time(r["ended_at"]) < recent]
     return sorted(rows, key=lambda r: r["ended_at"])
 
 
 def cmd_next(store, args):
     """Print one batch, oldest first, because Claude Code deletes old transcripts."""
-    rows, batch, size = waiting(store), [], 0
+    rows, batch, size = waiting(store, args.repo), [], 0
     for r in rows:
         left = r["prompts"] - r["learned_prompts"]
         if batch and size + min(left, SESSION_PROMPTS) > BATCH_PROMPTS:
@@ -315,6 +316,7 @@ def main():
     p.add_argument("--no-gh", action="store_true", help="do not check pull requests")
     p.set_defaults(run=cmd_score)
     p = sub.add_parser("next", parents=[DATA_OPTION], help="list the next batch that the wiki does not cover")
+    p.add_argument("--repo", help="only this repository, as owner/name or name")
     p.set_defaults(run=cmd_next)
     p = sub.add_parser("repos", parents=[DATA_OPTION], help="list repositories and their local paths")
     p.set_defaults(run=cmd_repos)
