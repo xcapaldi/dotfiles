@@ -412,13 +412,9 @@
   ;; https://github.com/kaorahi/howm
   ;; Opinionated note-taking and planning tool implemented in Emacs.
   :ensure t
-  :init (require 'howm-markdown)
+  :if (eq system-type 'gnu/linux)
   ;; Use Windows host filesystem on WSL
-  (if (equal system-name "capaldi-phampc")
-      (setq my/howm-directory "/mnt/c/Users/xavie/notes")
-    (setq
-     my/howm-directory
-     "/Users/xavier.capaldi/Library/CloudStorage/GoogleDrive-xavier.capaldi@optable.co/My Drive/notes"))
+  :init (setq my/howm-directory "/mnt/c/Users/xavie/howm")
   :custom
   (howm-directory my/howm-directory)
   (howm-follow-theme t)
